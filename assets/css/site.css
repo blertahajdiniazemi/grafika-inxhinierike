@@ -1,0 +1,113 @@
+/* Grafika Inxhinierike – stili i webfaqes (ballina dhe faqet e ridrejtimit)
+   ------------------------------------------------------------------
+   Ballina është vizatuar si fletë vizatimi: korniza (frame) me kufi, koka me logon dhe «Ballina»,
+   titulli, butonat e kategorive, galeria e figurave dhe burimet në fund. Ngjyrat dhe fontet janë të
+   njëjtat që përdorin animacionet (lapsi HB = tekst/vija përfundimtare, lapsi blu = projektimi).
+   Tema e errët ndjek cilësimin e sistemit, si animacionet. */
+
+:root {
+  --board: #e5e9e7;   /* tavolina e vizatimit, pas fletës */
+  --paper: #fbfcfa;   /* fleta */
+  --panel: #f2f4f2;   /* sipërfaqe të lehta */
+  --ink: #1a1f24;     /* HB: vijat dhe teksti përfundimtar */
+  --muted: #55606a;
+  --rule: #c6cdca;    /* vija të holla */
+  --proj: #2a62c9;    /* lapsi blu: lidhjet dhe çka është aktive */
+  --tint: #eef3fb;
+  --shadow: 0 1px 0 rgba(26, 31, 36, .04);
+  --font-display: 'Barlow Condensed', 'DejaVu Sans Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+  --font-body: 'Barlow', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --radius: 4px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --board: #0e1214; --paper: #1a2024; --panel: #151a1d; --ink: #e3e8eb; --muted: #97a3ab;
+    --rule: #2c353a; --proj: #7ba6ff; --tint: #1f2a3a; color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+html { background: var(--board); }
+body {
+  margin: 0; padding-block: 12px;
+  padding-left: max(8px, env(safe-area-inset-left, 0px));
+  padding-right: max(8px, env(safe-area-inset-right, 0px));
+  font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+  color: var(--ink); background: var(--board);
+  -webkit-text-size-adjust: 100%;
+}
+@media (min-width: 720px) {
+  body { padding-block: 26px; padding-left: max(22px, env(safe-area-inset-left, 0px)); padding-right: max(22px, env(safe-area-inset-right, 0px)); }
+}
+
+a { color: var(--proj); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--proj); outline-offset: 2px; }
+img { max-width: 100%; height: auto; }
+button { font: inherit; color: inherit; }
+h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: .005em; margin: 0; text-wrap: balance; }
+h1 { line-height: 1; }
+h2 { line-height: 1.1; padding-top: 10px; border-top: 1.5px solid var(--ink); }
+p { margin: 0 0 10px; }
+.kapercim { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--paper); padding: 6px 10px; z-index: 50; }
+.kapercim:focus { left: 8px; }
+.vizuale-vetem { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Fleta dhe korniza ---------- */
+.sheet { max-width: 1240px; margin: 0 auto; background: var(--paper); padding: 8px 8px 8px 16px; box-shadow: var(--shadow); }
+@media (min-width: 720px) { .sheet { padding: 16px 16px 16px 46px; } }
+.frame { border: 2px solid var(--ink); padding: 0 14px; }
+@media (min-width: 720px) { .frame { padding: 0 30px; } }
+
+/* ---------- Koka: logoja dhe «Ballina» ---------- */
+.kreu { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 12px 0 10px; border-bottom: 1.5px solid var(--ink); margin: 0 0 16px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; font-family: var(--font-display); font-size: 22px; font-weight: 500; line-height: 1; white-space: nowrap; }
+.logo b { font-weight: 700; }
+.logo svg { width: 30px; height: 30px; flex: none; }
+.menyja { display: flex; flex-wrap: wrap; gap: 2px 4px; font-family: var(--font-display); font-size: 18px; font-weight: 500; }
+.menyja a { color: var(--muted); text-decoration: none; padding: 5px 9px; border-radius: var(--radius); border-bottom: 2px solid transparent; }
+.menyja a:hover { color: var(--ink); background: var(--panel); }
+.menyja a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--proj); }
+
+/* ---------- Titulli dhe nëntitulli ---------- */
+.hero { margin: 4px 0 18px; }
+.hero h1 { font-size: clamp(44px, 7vw, 78px); max-width: 14ch; }
+.hero .nen { font-family: var(--font-display); font-weight: 500; font-size: clamp(19px, 2.4vw, 25px); color: var(--muted); max-width: 44ch; margin: 8px 0 0; line-height: 1.25; }
+
+/* ---------- Butonat e kategorive dhe galeria ----------
+   Dy grupe (Vizatimi Teknik, Gjeometria Deskriptive), secili me titullin e vet dhe rrjetën e vet, që
+   grupet të mos përzihen në të njëjtin rresht. 4 kolona në kompjuter, 3 në tablet, 2–1 në telefon. */
+.cipat { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.cipa { border: 1px solid var(--rule); border-radius: 999px; background: var(--paper); padding: 4px 12px; font-family: var(--font-display); font-size: 15px; cursor: pointer; color: var(--muted); }
+.cipa:hover { border-color: var(--muted); color: var(--ink); }
+.cipa[aria-pressed="true"] { border-color: var(--proj); color: var(--proj); background: var(--tint); font-weight: 600; }
+.galeria-grupi { margin-top: 24px; }
+.galeria-grupi[hidden] { display: none; }
+.grupi-titulli { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 0 0 14px; font-size: 24px; }
+.rezultatet { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); list-style: none; margin: 0; padding: 0; }
+@media (min-width: 640px) { .rezultatet { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .rezultatet { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.rezultatet > li { scroll-margin: max(24px, calc(50vh - 130px)) 0 24px; }   /* index.html#<ID>: shfletuesi e sjell kartelën afër mesit të ekranit */
+.rezultatet a { display: grid; grid-template-rows: auto 1fr; border: 1px solid var(--rule); border-radius: var(--radius); color: inherit; text-decoration: none; overflow: hidden; height: 100%; }
+.rezultatet a:hover { border-color: var(--proj); }
+.rezultatet > li:target > a { border-color: var(--proj); box-shadow: 0 0 0 2px var(--proj); }   /* kartela ku kthehesh nga animacioni */
+.rezultatet .mini { aspect-ratio: 16 / 10; width: 100%; object-fit: contain; background: #fff; border-bottom: 1px solid var(--rule); }
+.rezultatet .teksti { padding: 8px 10px 10px; display: grid; gap: 2px; }
+.rezultatet .numri { font-family: var(--font-display); font-weight: 600; font-size: 19px; line-height: 1.1; }
+.rezultatet .emri { font-size: 14.5px; line-height: 1.3; }
+.rezultatet .ku { font-size: 12.5px; color: var(--muted); }
+@media (max-width: 560px) { .rezultatet { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; } .rezultatet .numri { font-size: 17px; } }
+
+/* ---------- Burimet dhe autorësia ---------- */
+.stampa { margin: 28px -14px 0; padding: 8px 14px 10px; border-top: 2px solid var(--ink); font-size: 13px; line-height: 1.25; color: var(--muted); }
+@media (min-width: 720px) { .stampa { margin: 36px -30px 0; } }
+.stampa a { color: inherit; }
+
+/* ---------- Faqet e ridrejtimit (adresat e vjetra) ---------- */
+.ridrejtimi { max-width: 60ch; margin: 40px auto; text-align: center; font-size: 17px; }
+
+@media print {
+  body { background: #fff; padding: 0; }
+  .sheet { box-shadow: none; }
+  .kreu, .cipat { display: none !important; }
+}

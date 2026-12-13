@@ -1,0 +1,447 @@
+{
+ "_shenim": "Burimi i vetëm i të dhënave të webfaqes. Pas çdo ndryshimi: python3 tools/build.py && python3 tools/navigimi.py",
+ "lenda": {
+  "titulli": "Grafika Inxhinierike",
+  "nentitulli": "Platformë mësimore interaktive",
+  "pershkrimi": "Animacione interaktive hap pas hapi për detyrat seminarike të Grafikës Inxhinierike dhe të Gjeometrisë deskriptive dhe për shembujt nga ligjëratat.",
+  "autori": "Blerta Hajdini Azemi",
+  "analytics_id": "G-0B1WNW49K1"
+ },
+ "kategorite": [
+  {
+   "id": "vizatimi-teknik",
+   "emri": "Vizatimi Teknik",
+   "vetem_numri": true,
+   "burimet": [
+    "Detyrat seminarike nga Grafika Inxhinierike (Prof. Asoc. Dr. Shpetim Lajqi, MSc. Rifat Krasniqi; Universiteti i Prishtinës, Fakulteti i Inxhinierisë Mekanike, 2021)"
+   ],
+   "njesite": [
+    {
+     "emri": "Ushtrimi III",
+     "detyrat": [
+      {
+       "numri": "III.1",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-01.png",
+       "animacioni": "animacione/GI-III-01.html",
+       "hapa": 13
+      },
+      {
+       "numri": "III.2",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-02.png",
+       "animacioni": "animacione/GI-III-02.html",
+       "hapa": 13
+      },
+      {
+       "numri": "III.3",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-03.png",
+       "animacioni": "animacione/GI-III-03.html",
+       "hapa": 14
+      },
+      {
+       "numri": "III.4",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-04.png",
+       "animacioni": "animacione/GI-III-04.html",
+       "hapa": 13
+      },
+      {
+       "numri": "III.5",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-05.png",
+       "animacioni": "animacione/GI-III-05.html",
+       "hapa": 13
+      },
+      {
+       "numri": "III.6",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-06.png",
+       "animacioni": "animacione/GI-III-06.html",
+       "hapa": 13
+      },
+      {
+       "numri": "III.7",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-07.png",
+       "animacioni": "animacione/GI-III-07.html",
+       "hapa": 14
+      },
+      {
+       "numri": "III.8",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-08.png",
+       "animacioni": "animacione/GI-III-08.html",
+       "hapa": 14
+      },
+      {
+       "numri": "III.9",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-09.png",
+       "animacioni": "animacione/GI-III-09.html",
+       "hapa": 14
+      },
+      {
+       "numri": "III.10",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-10.png",
+       "animacioni": "animacione/GI-III-10.html",
+       "hapa": 13
+      },
+      {
+       "numri": "III.11",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-11.png",
+       "animacioni": "animacione/GI-III-11.html",
+       "hapa": 13
+      },
+      {
+       "numri": "III.12",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-12.png",
+       "animacioni": "animacione/GI-III-12.html",
+       "hapa": 13
+      },
+      {
+       "numri": "III.13",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-13.png",
+       "animacioni": "animacione/GI-III-13.html",
+       "hapa": 13
+      },
+      {
+       "numri": "III.14",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-14.png",
+       "animacioni": "animacione/GI-III-14.html",
+       "hapa": 13
+      },
+      {
+       "numri": "III.15",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-15.png",
+       "animacioni": "animacione/GI-III-15.html",
+       "hapa": 14
+      },
+      {
+       "numri": "III.16",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-16.png",
+       "animacioni": "animacione/GI-III-16.html",
+       "hapa": 13
+      },
+      {
+       "numri": "III.17",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-17.png",
+       "animacioni": "animacione/GI-III-17.html",
+       "hapa": 14
+      },
+      {
+       "numri": "III.18",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-18.png",
+       "animacioni": "animacione/GI-III-18.html",
+       "hapa": 13
+      },
+      {
+       "numri": "III.19",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-19.png",
+       "animacioni": "animacione/GI-III-19.html",
+       "hapa": 13
+      },
+      {
+       "numri": "III.20",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-20.png",
+       "animacioni": "animacione/GI-III-20.html",
+       "hapa": 13
+      },
+      {
+       "numri": "III.21",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-21.png",
+       "animacioni": "animacione/GI-III-21.html",
+       "hapa": 14
+      },
+      {
+       "numri": "III.22",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-22.png",
+       "animacioni": "animacione/GI-III-22.html",
+       "hapa": 14
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gjeometria-deskriptive",
+   "emri": "Gjeometria Deskriptive",
+   "burimet": [
+    "Detyrat seminarike nga Gjeometria deskriptive (Universiteti i Prishtinës, Fakulteti i Inxhinierisë Mekanike; arsimtarët e lëndës: Prof. dr. Musli Bajraktari, Prof. Ass. Ilir Doçi; asistentët: Mr. sc. Shpetim Lajqi, MSc. Riad Ramadani; Prishtinë, dhjetor 2009)",
+    "Ligjëratat e lëndës Grafika Inxhinierike / Gjeometria deskriptive (Universiteti i Prishtinës, Fakulteti i Inxhinierisë Mekanike)"
+   ],
+   "njesite": [
+    {
+     "emri": "Ushtrimi I",
+     "detyrat": [
+      {
+       "numri": "I.1",
+       "emri": "Projeksionet e pikave A, B, C dhe D",
+       "miniatura": "libri/GD/thumb/i-01.jpg",
+       "animacioni": "animacione/GD-I-01.html",
+       "hapa": 14
+      },
+      {
+       "numri": "I.2",
+       "emri": "Projeksionet e drejtëzës a dhe pika C",
+       "miniatura": "libri/GD/thumb/i-02.jpg",
+       "animacioni": "animacione/GD-I-02.html",
+       "hapa": 12
+      },
+      {
+       "numri": "I.3",
+       "emri": "Gjurmët, dukshmëria dhe oktantet e drejtëzës a",
+       "miniatura": "libri/GD/thumb/i-03.jpg",
+       "animacioni": "animacione/GD-I-03.html",
+       "hapa": 16
+      }
+     ]
+    },
+    {
+     "emri": "Ushtrimi II",
+     "detyrat": [
+      {
+       "numri": "II.1",
+       "emri": "Gjurmët e rrafshit α të përcaktuar nga drejtëzat a dhe b",
+       "miniatura": "libri/GD/thumb/ii-01.jpg",
+       "animacioni": "animacione/GD-II-01.html",
+       "hapa": 16
+      },
+      {
+       "numri": "II.2",
+       "emri": "Projeksioni i pikës A në rrafshin α",
+       "miniatura": "libri/GD/thumb/ii-02.jpg",
+       "animacioni": "animacione/GD-II-02.html",
+       "hapa": 17
+      },
+      {
+       "numri": "II.3",
+       "emri": "Gjurmët e rrafshit T dhe tri paralelet nëpër pikën A",
+       "miniatura": "libri/GD/thumb/ii-03.jpg",
+       "animacioni": "animacione/GD-II-03.html",
+       "hapa": 16
+      }
+     ]
+    },
+    {
+     "emri": "Ushtrimi III",
+     "detyrat": [
+      {
+       "numri": "III.1",
+       "emri": "Dy transformime të tetraedrit ABCD",
+       "miniatura": "libri/GD/thumb/iii-01.jpg",
+       "animacioni": "animacione/GD-III-01.html",
+       "hapa": 17
+      },
+      {
+       "numri": "III.2",
+       "emri": "Madhësia e vërtetë e trekëndëshit ABC me transformim",
+       "miniatura": "libri/GD/thumb/iii-02.jpg",
+       "animacioni": "animacione/GD-III-02.html",
+       "hapa": 16
+      },
+      {
+       "numri": "III.3",
+       "emri": "Madhësia e vërtetë e trekëndëshit ABC me rrotullim",
+       "miniatura": "libri/GD/thumb/iii-03.jpg",
+       "animacioni": "animacione/GD-III-03.html",
+       "hapa": 16
+      }
+     ]
+    },
+    {
+     "emri": "Ushtrimi IV",
+     "detyrat": [
+      {
+       "numri": "IV.1",
+       "emri": "Distanca më e shkurtër e pikës A nga rrafshi α me transformim",
+       "miniatura": "libri/GD/thumb/iv-01.jpg",
+       "animacioni": "animacione/GD-IV-01.html",
+       "hapa": 16
+      },
+      {
+       "numri": "IV.2",
+       "emri": "Distanca më e shkurtër e pikës A nga rrafshi α me rrotullim",
+       "miniatura": "libri/GD/thumb/iv-02.jpg",
+       "animacioni": "animacione/GD-IV-02.html",
+       "hapa": 18
+      },
+      {
+       "numri": "IV.3",
+       "emri": "Trekëndëshi ABC: AB nën 45° me horizontalen, BC = 5 cm",
+       "miniatura": "libri/GD/thumb/iv-03.jpg",
+       "animacioni": "animacione/GD-IV-03.html",
+       "hapa": 16
+      },
+      {
+       "numri": "IV.4",
+       "emri": "Këndet α dhe β të drejtëzës a me rrafshet projektuese",
+       "miniatura": "libri/GD/thumb/iv-04.jpg",
+       "animacioni": "animacione/GD-IV-04.html",
+       "hapa": 20
+      }
+     ]
+    },
+    {
+     "emri": "Ushtrimi V",
+     "detyrat": [
+      {
+       "numri": "V.1",
+       "emri": "Ndërhyrja e dy prizmave trifaqësore me bazë në rrafshin horizontal",
+       "miniatura": "libri/GD/thumb/v-01.jpg",
+       "animacioni": "animacione/GD-V-01.html",
+       "hapa": 10
+      },
+      {
+       "numri": "V.2",
+       "emri": "Ndërhyrja e konit me cilindrin me baza në rrafshin e parë projektues",
+       "miniatura": "libri/GD/thumb/v-02.jpg",
+       "animacioni": "animacione/GD-V-02.html",
+       "hapa": 10
+      },
+      {
+       "numri": "V.3",
+       "emri": "Ndërhyrja e dy piramidave trifaqësore me bazë në rrafshin vertikal",
+       "miniatura": "libri/GD/thumb/v-03.jpg",
+       "animacioni": "animacione/GD-V-03.html",
+       "hapa": 10
+      }
+     ]
+    },
+    {
+     "emri": "Ushtrimi VI",
+     "detyrat": [
+      {
+       "numri": "VI",
+       "emri": "Aksonometria e pjerrët e trupit",
+       "miniatura": "libri/GD/thumb/vi-01.jpg",
+       "animacioni": "animacione/GD-VI-01.html",
+       "hapa": 16
+      }
+     ]
+    },
+    {
+     "emri": "Java VIII",
+     "detyrat": [
+      {
+       "numri": "Hyrje",
+       "emri": "Zhvillimet themelore",
+       "miniatura": "ligjeratat/java-08/fig/zh-00-thumb.jpg",
+       "animacioni": "animacione/ZH-00.html",
+       "hapa": 6
+      },
+      {
+       "numri": "Detyra 1",
+       "emri": "Prizma katrore",
+       "miniatura": "ligjeratat/java-08/fig/zh-01-thumb.jpg",
+       "animacioni": "animacione/ZH-01.html",
+       "hapa": 17
+      },
+      {
+       "numri": "Detyra 2",
+       "emri": "Piramida katrore",
+       "miniatura": "ligjeratat/java-08/fig/zh-02-thumb.jpg",
+       "animacioni": "animacione/ZH-02.html",
+       "hapa": 18
+      },
+      {
+       "numri": "Detyra 3",
+       "emri": "Prizma pesëkëndëshe",
+       "miniatura": "ligjeratat/java-08/fig/zh-03-thumb.jpg",
+       "animacioni": "animacione/ZH-03.html",
+       "hapa": 18
+      },
+      {
+       "numri": "Detyra 4",
+       "emri": "Cilindri",
+       "miniatura": "ligjeratat/java-08/fig/zh-04-thumb.jpg",
+       "animacioni": "animacione/ZH-04.html",
+       "hapa": 16
+      },
+      {
+       "numri": "Detyra 5",
+       "emri": "Koni",
+       "miniatura": "ligjeratat/java-08/fig/zh-05-thumb.jpg",
+       "animacioni": "animacione/ZH-05.html",
+       "hapa": 17
+      },
+      {
+       "numri": "Detyra 6",
+       "emri": "Piramida gjashtëkëndëshe",
+       "miniatura": "ligjeratat/java-08/fig/zh-06-thumb.jpg",
+       "animacioni": "animacione/ZH-06.html",
+       "hapa": 18
+      },
+      {
+       "numri": "Detyra 7",
+       "emri": "Cilindri i pjerrët",
+       "miniatura": "ligjeratat/java-08/fig/zh-07-thumb.jpg",
+       "animacioni": "animacione/ZH-07.html",
+       "hapa": 17
+      },
+      {
+       "numri": "Detyra 8",
+       "emri": "Ndërhyrja e dy cilindrave",
+       "miniatura": "ligjeratat/java-08/fig/zh-08-thumb.jpg",
+       "animacioni": "animacione/ZH-08.html",
+       "hapa": 19
+      },
+      {
+       "numri": "Detyra 9",
+       "emri": "Ndërhyrja e cilindrit dhe prizmës",
+       "miniatura": "ligjeratat/java-08/fig/zh-09-thumb.jpg",
+       "animacioni": "animacione/ZH-09.html",
+       "hapa": 19
+      },
+      {
+       "numri": "Detyra 10",
+       "emri": "Ndërhyrja e konit në cilindër",
+       "miniatura": "ligjeratat/java-08/fig/zh-10-thumb.jpg",
+       "animacioni": "animacione/ZH-10.html",
+       "hapa": 21
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "ridrejtimet": {
+  "grafika-inxhinierike/iii-01.html": "animacione/GI-III-01.html",
+  "grafika-inxhinierike/iii-02.html": "animacione/GI-III-02.html",
+  "grafika-inxhinierike/iii-03.html": "animacione/GI-III-03.html",
+  "grafika-inxhinierike/iii-04.html": "animacione/GI-III-04.html",
+  "grafika-inxhinierike/iii-05.html": "animacione/GI-III-05.html",
+  "grafika-inxhinierike/iii-06.html": "animacione/GI-III-06.html",
+  "grafika-inxhinierike/iii-07.html": "animacione/GI-III-07.html",
+  "grafika-inxhinierike/iii-08.html": "animacione/GI-III-08.html",
+  "grafika-inxhinierike/iii-09.html": "animacione/GI-III-09.html",
+  "grafika-inxhinierike/iii-10.html": "animacione/GI-III-10.html",
+  "grafika-inxhinierike/iii-11.html": "animacione/GI-III-11.html",
+  "grafika-inxhinierike/iii-12.html": "animacione/GI-III-12.html",
+  "grafika-inxhinierike/iii-13.html": "animacione/GI-III-13.html",
+  "grafika-inxhinierike/iii-14.html": "animacione/GI-III-14.html",
+  "grafika-inxhinierike/iii-15.html": "animacione/GI-III-15.html",
+  "grafika-inxhinierike/iii-16.html": "animacione/GI-III-16.html",
+  "grafika-inxhinierike/iii-17.html": "animacione/GI-III-17.html",
+  "grafika-inxhinierike/iii-18.html": "animacione/GI-III-18.html",
+  "grafika-inxhinierike/iii-19.html": "animacione/GI-III-19.html",
+  "grafika-inxhinierike/iii-20.html": "animacione/GI-III-20.html",
+  "grafika-inxhinierike/iii-21.html": "animacione/GI-III-21.html",
+  "grafika-inxhinierike/iii-22.html": "animacione/GI-III-22.html",
+  "grafika-inxhinierike/index.html": "index.html#grupi-vizatimi-teknik"
+ }
+}

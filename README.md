@@ -1,3 +1,198 @@
-# Grafika Inxhinierike — Ushtrimi III
+# Grafika Inxhinierike – platformë mësimore interaktive
 
-Faqja përmban detyrat III.1–III.22 dhe animacionet përkatëse.
+Webfaqe statike (HTML, CSS, JavaScript – pa backend) me **50 animacione hap pas hapi** për lëndën
+*Grafika Inxhinierike* (Universiteti i Prishtinës, Fakulteti i Inxhinierisë Mekanike). Publikohet me
+GitHub Pages.
+
+| Grupi në ballinë | Përmbajtja | Animacione |
+|---|---|---|
+| **Vizatimi Teknik** | Libri i parë i ushtrimeve (Grafika Inxhinierike), Ushtrimi III – detyrat III.1–III.22 | 22 (`GI-III-01` … `GI-III-22`) |
+| **Gjeometria Deskriptive** | Libri i dytë i ushtrimeve, Ushtrimet I–VI – detyrat I.1 … VI (17), pastaj ligjëratat e Javës VIII – Zhvillimi i sipërfaqeve: hyrja + detyrat 1–10 (11) | 28 (`GD-I-01` … `GD-VI-01`, `ZH-00` … `ZH-10`) |
+
+Nën figurat e grupit Vizatimi Teknik shfaqet vetëm numri i detyrës (III.1 …); nën figurat e grupit Gjeometria
+Deskriptive numri, emri dhe rreshti informativ (p.sh. «Gjeometria Deskriptive · Ushtrimi II · 17 hapa»).
+
+**Si lëviz përdoruesi:** Ballina (`index.html`) → klikimi mbi figurë → animacioni
+(`animacione/<ID>.html`). Nuk ka faqe ndërmjetëse. Në krye të çdo animacioni janë tre butona:
+
+- **← Kthehu te ballina** – hap `index.html#<ID>`: ballina shfaqet te kartela e po asaj detyre, e theksuar;
+- **← Paraprake: …** dhe **Në vijim: … →** – animacioni i mëparshëm / i radhës brenda të njëjtit grup, sipas
+  renditjes në galeri (te Gjeometria Deskriptive pas detyrës VI vjen «Hyrje» e Javës VIII). Detyra e parë e grupit
+  nuk ka «Paraprake», e fundit nuk ka «Në vijim».
+
+Autorja e animacioneve dhe e webfaqes: **Blerta Hajdini Azemi**.
+
+---
+
+## 1. Struktura e repozitorit
+
+```
+.
+├── index.html                      Ballina: galeria e 50 figurave (2 grupe), butonat e grupeve
+├── animacione/                     50 animacionet – fajlla HTML të vetëmjaftueshëm
+│   ├── GI-III-01.html … GI-III-22.html   libri i parë
+│   ├── GD-I-01.html … GD-VI-01.html      libri i dytë (GD = Gjeometria deskriptive)
+│   └── ZH-00.html … ZH-10.html           ligjëratat e Javës VIII (ZH = zhvillimi), në grupin Gjeometria Deskriptive
+├── libri/
+│   ├── GI/fig/iii-01.png … iii-22.png    figurat e librit të parë (miniaturat e galerisë)
+│   ├── GI/faqe-41.jpg, faqe-45.jpg       faqet e librit nga repozitori origjinal (ballina nuk i përdor)
+│   └── GD/thumb/                         miniaturat e librit të dytë (të pastruara nga të dhënat personale)
+├── ligjeratat/java-08/fig/         miniaturat e animacioneve ZH (zh-00-thumb.jpg … zh-10-thumb.jpg)
+├── grafika-inxhinierike/           ridrejtimet e adresave të vjetra: iii-01.html → animacione/GI-III-01.html …
+├── assets/
+│   ├── css/site.css                stili i ballinës (tema e errët sipas cilësimit të sistemit)
+│   └── js/site.js                  filtri i grupeve dhe kthimi te kartela
+├── data/katalogu.json              BURIMI I VETËM I TË DHËNAVE: grupet (kategoritë), ushtrimet/javët, detyrat
+├── tools/
+│   ├── build.py                    gjeneron index.html dhe ridrejtimet (Python 3.8+, vetëm biblioteka standarde)
+│   ├── navigimi.py                 vendos butonat «Kthehu / Paraprake / Në vijim» në animacione
+│   ├── kontrollo.py                kontrolli statik i lidhjeve dhe i skedarëve
+│   ├── testo-shfletues.py          testi me shfletues (kërkon Playwright)
+│   ├── nxirr-hapat.py              numëron hapat e një animacioni të ri (kërkon Playwright)
+│   └── pastro-skanimet.py          miniaturë nga një faqe e skanuar, pa tabelën me emra (kërkon OpenCV)
+├── .github/workflows/pages.yml     kontrolli automatik në çdo push; publikimi me Actions (opsional)
+├── .nojekyll                       GitHub Pages pa përpunim Jekyll
+├── favicon.svg
+├── NDRYSHIMET.md                   përmbledhja e ndryshimeve
+└── RAPORTI-I-TESTIMIT.md           raporti i testimit
+```
+
+**Parimi:** `index.html` dhe `grafika-inxhinierike/*.html` **gjenerohen** nga `tools/build.py`;
+shiriti i navigimit në animacione (`<nav class="nav-anim">`) shkruhet nga `tools/navigimi.py`.
+Asnjëri nuk ndryshohet me dorë – ndryshohet `data/katalogu.json` dhe ekzekutohen mjetet. Përveç
+atij shiriti, mjetet nuk e prekin asnjë rresht të animacioneve.
+
+Të gjitha shtigjet janë relative, prandaj webfaqja punon në nënadresë
+(`https://<perdoruesi>.github.io/grafika-inxhinierike/`), në server lokal dhe e hapur drejtpërdrejt si fajll.
+
+---
+
+## 2. Ekzekutimi lokal
+
+Nuk duhet instaluar asgjë. Hape `index.html` në shfletues ose nise një server statik nga rrënja:
+
+```bash
+python3 -m http.server 8000
+# pastaj hap http://localhost:8000/
+```
+
+Testi i plotë, saktësisht si në GitHub Pages (nënadresa `/grafika-inxhinierike/`):
+
+```bash
+pip install playwright && playwright install chromium
+python3 tools/testo-shfletues.py
+```
+
+---
+
+## 3. Publikimi në GitHub Pages
+
+1. Në dosjen lokale të repozitorit `grafika-inxhinierike` **fshi gjithçka përveç dosjes `.git/`**, pastaj
+   kopjo aty përmbajtjen e ZIP-it. (Kështu nuk mbeten fajlla të vjetër që nuk përdoren më, si `style.css`
+   e versionit të parë.)
+2. Regjistro dhe dërgo ndryshimet – `git add -A` regjistron edhe fajllat e fshirë:
+   ```bash
+   git add -A
+   git commit -m "Grafika Inxhinierike: galeria dhe 50 animacione me navigim të drejtpërdrejtë"
+   git push
+   ```
+3. **Settings → Pages → Build and deployment → Source: *Deploy from a branch***, dega `main`, dosja `/ (root)`.
+   Pas 1–2 minutash webfaqja është në `https://<perdoruesi>.github.io/grafika-inxhinierike/`.
+4. (Opsionale) Publikimi përmes GitHub Actions: te *Settings → Pages* zgjidh *Source: GitHub Actions*,
+   pastaj *Actions → „Kontrollo dhe publiko“ → Run workflow*. Kontrolli i të njëjtit workflow ekzekutohet
+   vetvetiu në çdo push (katalogu, navigimi, lidhjet) dhe nuk publikon asgjë.
+
+Adresat e vjetra `grafika-inxhinierike/iii-01.html` … `iii-22.html` ridrejtohen te animacionet përkatëse,
+`grafika-inxhinierike/index.html` te grupi Vizatimi Teknik i galerisë. Adresat e animacioneve
+(`animacione/GI-III-01.html` …) janë të pandryshuara.
+
+---
+
+## 4. Si shtohet një animacion i ri
+
+1. **Animacioni:** kopjoje në `animacione/` me emër sipas konventës – `GI-<ushtrimi>-<nr>.html` (libri i parë),
+   `GD-<ushtrimi>-<nr>.html` (libri i dytë), `<prefiksi i temës>-<nr>.html` (ligjëratat, p.sh. `ZH-11.html`).
+   Emrat janë **case-sensitive** në GitHub Pages. Në vendin ku duhet të dalin butonat, animacioni duhet ta ketë
+   elementin bosh
+   ```html
+   <nav class="nav-anim" aria-label="Navigimi"></nav>
+   ```
+   bashkë me stilin e tij `<style id="nav-css">…</style>` – kopjoji nga një animacion ekzistues me të njëjtin
+   motor (GI/ZH, GD I–IV, GD V ose GD VI).
+2. **Miniatura** (~480 px e gjerë): `libri/GD/thumb/<emri>.jpg`, ose në dosjen `fig/` të javës për ligjëratat.
+   Nga një faqe e skanuar/fotografuar:
+   ```bash
+   python3 tools/pastro-skanimet.py faqja.jpg --emrat ii-04 --dalja libri/GD/thumb
+   ```
+   Kontrolloje me sy: tabela me emrin/numrin e indeksit duhet të jetë hequr.
+3. **Numri i hapave** (shfaqet nën figurë, p.sh. «15 hapa»):
+   ```bash
+   python3 tools/nxirr-hapat.py animacione/GD-II-04.html
+   ```
+4. **Katalogu:** shto detyrën te `data/katalogu.json`, në listën `detyrat` të ushtrimit/javës përkatëse.
+   Renditja në listë është renditja në galeri dhe në butonat «Paraprake / Në vijim».
+   ```json
+   {
+     "numri": "II.4",
+     "emri": "Titulli i shkurtër i detyrës",
+     "miniatura": "libri/GD/thumb/ii-04.jpg",
+     "animacioni": "animacione/GD-II-04.html",
+     "hapa": 15
+   }
+   ```
+   Ushtrim ose javë e re: shto te `njesite` e grupit një objekt `{"emri": "Ushtrimi I", "detyrat": [ … ]}`
+   (ose `"emri": "Java IX"`); emri i njësisë shfaqet në rreshtin informativ të kartelave.
+   Grupet e ballinës janë `kategorite` e katalogut – sot `vizatimi-teknik` dhe `gjeometria-deskriptive`:
+   ```json
+   {
+     "id": "gjeometria-deskriptive",
+     "emri": "Gjeometria Deskriptive",
+     "burimet": ["Detyrat seminarike nga Gjeometria deskriptive (…)", "Ligjëratat e lëndës (…)"],
+     "njesite": [ … ]
+   }
+   ```
+   `emri` është titulli i grupit dhe i butonit, `burimet` shfaqen në fund të ballinës, `"vetem_numri": true`
+   (si te Vizatimi Teknik) shfaq nën figurë vetëm numrin e detyrës. Një objekt i ri te `kategorite` = një grup
+   i ri dhe një buton i ri.
+5. **Gjenero dhe kontrollo:**
+   ```bash
+   python3 tools/build.py        # ballina (kartela e re) dhe ridrejtimet
+   python3 tools/navigimi.py     # butonat në animacionin e ri dhe te fqinjët e tij
+   python3 tools/kontrollo.py    # lidhjet dhe skedarët
+   ```
+
+**Përditësimi i një animacioni ekzistues:** kopjo versionin e ri mbi fajllin në `animacione/` (me të njëjtin emër,
+p.sh. `GI-III-05.html`), pastaj `python3 tools/navigimi.py` dhe `python3 tools/kontrollo.py`. `navigimi.py`
+zëvendëson vetëm rreshtin `<nav class="nav-anim">…</nav>` me butonat e webfaqes (çfarëdo navigimi të ketë fajlli
+i ri) dhe nuk prek asgjë tjetër. Nëse ka ndryshuar numri i hapave, përditëso `hapa` në katalog
+(`tools/nxirr-hapat.py`) dhe ekzekuto `python3 tools/build.py`.
+
+---
+
+## 5. Zhvillimi i webfaqes
+
+- **Ballina:** shablloni në `tools/build.py` (`ballina()`, `grupi()`, `kartela()`). Çdo kartelë është një lidhje
+  e vetme te animacioni dhe ka `id` = emri i animacionit (`<li id="GI-III-05">`), që të gjendet nga «Kthehu te ballina».
+- **Stili:** `assets/css/site.css`. `scroll-margin` i kartelave e sjell kartelën ku kthehesh afër mesit të ekranit,
+  `:target` e thekson.
+- **Sjellja:** `assets/js/site.js` – vetëm filtri i grupeve (`?kategoria=gjeometria-deskriptive` në adresë, që të
+  ruhet me «Prapa») dhe kujdesi që kartela ku kthehesh të mos jetë e fshehur nga filtri. Galeria punon edhe pa
+  JavaScript.
+- **Animacionet:** mënyra `?embed=1` (vetëm skena, pa navigim), aty ku animacioni e ka (GI, ZH, GD I–IV), punon si më parë.
+- **Kontrolli:**
+  `python3 tools/build.py --check` (katalogu dhe skedarët), `python3 tools/navigimi.py --kontrollo` (butonat në
+  animacione përputhen me katalogun), `python3 tools/kontrollo.py` (lidhjet, shkronjat e mëdha/vogla, `#id`-të),
+  `python3 tools/testo-shfletues.py` (shfletuesi: 50 kartela, filtrat, 50 animacione × 3 butona, ridrejtimet,
+  telefon/tablet/kompjuter).
+
+Varësi të jashtme gjatë ekzekutimit: vetëm fontet Barlow nga Google Fonts (pa internet zëvendësohen me fontet e
+sistemit) dhe Google Analytics (ID-ja te `data/katalogu.json` → `lenda.analytics_id`; vendose `null` për ta hequr).
+
+---
+
+## 6. Burimet
+
+- *Detyrat seminarike nga Grafika Inxhinierike* – Prof. Asoc. Dr. Shpetim Lajqi, MSc. Rifat Krasniqi; UP, FIM, 2021 (libri i parë).
+- *Detyrat seminarike nga Gjeometria deskriptive* – UP, FIM; arsimtarët e lëndës Prof. dr. Musli Bajraktari, Prof. Ass. Ilir Doçi;
+  asistentët Mr. sc. Shpetim Lajqi, MSc. Riad Ramadani; Prishtinë, dhjetor 2009 (libri i dytë).
+- Ligjëratat e lëndës (java VIII – zhvillimi i sipërfaqeve të trupave).
