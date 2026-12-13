@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Detyra Nr. V₃ · Animacioni 2-D dhe pamja 3-D</title>
+<!--
+  SHABLLONI I MOTORIT — gjeometri deskriptive (projeksioni i Mongeut) + pamja 3-D në orbitë
+  Kopjoje këtë skedar për çdo ushtrim të ri. Ndrysho VETËM:
+    • titullin dhe aria-label
+    • konstantet:  U, O, PT, viewBox, pozicionet e lira (p.sh. AX13)
+    • trupin e build(): ndërtimin vektorial, hapat st() dhe vetëkontrollin
+    • pjesën 4) të build(): skenën 3-D — q=M3.hap(i) për hapin i (0, 1, …) dhe M3.nis({cap:[…]})
+  Motori, motori 3-D (M3), CSS-i, ndihmësit dhe kontrollet nuk rishkruhen.
+-->
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+body{background:#e9eef0;color:#17313a;font:13px/1.5 Arial,Helvetica,sans-serif;display:flex;justify-content:center;padding:16px}
+.wrap{width:min(1180px,100%);display:flex;flex-direction:column;gap:10px}
+.bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;background:#fff;border:1px solid #c9d6d8;color:#17313a;border-radius:8px;padding:7px 12px;min-height:34px}
+button:hover{background:#f1f7f7}button:disabled{opacity:.4;cursor:default}
+button.primary{background:#0b7f86;border-color:#0b7f86;color:#fff;font-weight:bold}
+button.primary:hover{background:#076b72}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e9b568;outline-offset:2px}
+select{font:inherit;padding:5px;border:1px solid #d7e0e1;border-radius:6px}
+input[type=range]{flex:1;min-width:200px;accent-color:#0b7f86}
+svg{width:100%;height:auto;display:block;background:#fffef9;border-radius:6px;box-shadow:0 8px 18px #22424a1f}
+.axis{stroke:#1d3238;stroke-width:1.7;fill:none}
+.arh{stroke:none;fill:#1d3238}
+.aux{stroke:#98a4a7;stroke-width:1;fill:none}
+.brace{stroke:#7f8d92;stroke-width:1;fill:none}
+.ground{stroke:#1f3036;stroke-width:1.5;fill:none}
+.e1{stroke:#087e86;stroke-width:2.1;fill:none}
+.e2{stroke:#b9602c;stroke-width:2.1;fill:none}
+.e3{stroke:#6a58b5;stroke-width:2.1;fill:none}
+.e4{stroke:#2f7d4f;stroke-width:2.1;fill:none}
+.arc{stroke:#7f8d92;stroke-width:1.1;fill:none}
+.arrw{stroke:none;fill:#5f737a}
+.hh{stroke-width:1.7}
+.h1{stroke:#5fb0b4;stroke-width:.85;fill:none}
+.h2{stroke:#d79a74;stroke-width:.85;fill:none}
+.h3{stroke:#a79ad6;stroke-width:.85;fill:none}
+.pt{stroke:#2b4149;stroke-width:1.4;fill:#fffef9}
+text{font-family:Arial,Helvetica,sans-serif;fill:#22393f;font-size:14px;paint-order:stroke;stroke:#fffef9;stroke-width:3.4px;stroke-linejoin:round}
+text.s{font-size:12.5px}text.dim{font-size:12px;fill:#5f737a}
+text.gr{font-family:'Times New Roman',Times,serif;font-style:italic}
+text.c1{stroke:#fffef9;fill:#087e86}text.c2{stroke:#fffef9;fill:#a84d22}
+text.c3{stroke:#fffef9;fill:#6a58b5}text.c4{stroke:#fffef9;fill:#2f7d4f}
+text.big{font-size:19px}text.xs{font-size:11px}
+.thin{stroke-width:1.2}
+text.gl{stroke:#fffef9;fill:#1f3036;font-weight:bold}
+.on{stroke:#d28b28;stroke-width:2.5}text.on{stroke:#fffef9;fill:#ad6b12}
+path,line{stroke-linecap:round;stroke-linejoin:round}
+/* ——— pamja 3-D (shtesë; rregullat e mësipërme nuk preken) ——— */
+.wrap{width:min(2400px,100%)}
+.duo{display:grid;grid-template-columns:minmax(0,var(--a,1fr)) 14px minmax(0,var(--b,1fr));align-items:stretch}
+.duo>svg{align-self:start}
+.gut{cursor:col-resize;display:flex;align-items:center;justify-content:center;touch-action:none;border-radius:6px;outline-offset:-2px}
+.gut::before{content:'';width:4px;height:48px;border-radius:2px;background:#c3d0d2}
+.gut:hover::before,.gut:focus-visible::before{background:#0b7f86}
+.v3{position:relative;min-height:380px;background:#fffef9;border-radius:6px;box-shadow:0 8px 18px #22424a1f;overflow:hidden}
+.v3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.v3 canvas:active{cursor:grabbing}
+.v3bar{position:absolute;left:8px;top:8px;right:8px;display:flex;gap:4px;flex-wrap:wrap;align-items:center;pointer-events:none}
+.v3bar>*{pointer-events:auto}
+.v3bar button{min-height:28px;padding:3px 10px;font-size:12px;border-radius:7px;background:#fffef9}
+.v3bar button[aria-pressed=true]{background:#e1f0f0;border-color:#0b7f86;color:#0b5f65;font-weight:bold}
+.v3bar .sep{width:1px;height:20px;background:#d7e0e1;margin:0 3px}
+.v3hint{position:absolute;right:12px;top:14px;font-size:11px;color:#7f8d92;pointer-events:none;text-align:right}
+.v3cap{position:absolute;left:10px;bottom:8px;max-width:calc(100% - 20px);font-size:12.5px;line-height:1.35;color:#17313a;background:#fffef9e0;padding:3px 8px;border-radius:6px;pointer-events:none}
+@media (max-width:900px){.duo{grid-template-columns:1fr;row-gap:10px}.gut{display:none}.v3{aspect-ratio:1/1;min-height:0}}
+</style>
+<style id="nav-css">
+.nav-anim{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px}
+.nav-anim a{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;border:1px solid #c9d6d8;border-radius:8px;background:#fff;color:#17313a;text-decoration:none;font:bold 13px/1 Arial,Helvetica,sans-serif}
+.nav-anim a:hover{background:#f1f7f7}
+.nav-anim a.tjetri{margin-left:auto;background:#0b7f86;border-color:#0b7f86;color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <nav class="nav-anim" aria-label="Navigimi"><a class="kthehu" href="../index.html#GD-V-03">← Kthehu te ballina</a><span class="fqinjet" style="margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px"><a class="paraprak" href="GD-V-02.html" title="Detyra paraprake: V.2 – Ndërhyrja e konit me cilindrin me baza në rrafshin e parë projektues">← Paraprake: V.2</a><a class="tjetri" href="GD-VI-01.html" title="Detyra në vijim: VI – Aksonometria e pjerrët e trupit">Në vijim: VI →</a></span></nav>
+ <div class="bar">
+  <button id="restart" title="Nga fillimi">↻</button>
+  <button id="prev" title="Prapa">←</button>
+  <button id="play" class="primary">▶ Luaj</button>
+  <button id="next" title="Para">→</button>
+  <button id="end" title="Në fund">⏭</button>
+  <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option></select>
+ </div>
+ <div class="duo" id="duo">
+ <svg id="paper" viewBox="0 0 1240 900" role="img" aria-label="Detyra V₃ — ndërhyrja e dy piramidave trifaqësore me bazë në rrafshin vertikal dhe bërthama e ndërhyrjes"><g id="art"></g></svg>
+ <div class="gut" id="gut" role="separator" aria-orientation="vertical" aria-label="Ndarësi i pamjeve 2-D dhe 3-D" aria-valuemin="22" aria-valuemax="80" aria-valuenow="50" tabindex="0" title="Tërhiq për të ndryshuar gjerësinë e pamjeve · dyklik: gjysmë për gjysmë"></div>
+ <div class="v3" id="v3">
+  <canvas id="c3" role="img" aria-label="Pamja 3-D e ndërtimit, në orbitë rreth boshtit z; tërhiq me miun për ta rrotulluar"></canvas>
+  <div class="v3bar">
+   <button id="orb" aria-pressed="true" title="Rrotullimi automatik i kamerës rreth boshtit z">⟳ Orbitë</button>
+   <span class="sep"></span>
+   <button data-v="iso" title="Pamja aksonometrike (dyklik mbi skenë bën të njëjtën)">3-D</button>
+   <button data-v="top" title="Pamja nga sipër — si plani (′)">Plani</button>
+   <button data-v="front" title="Pamja nga përpara — si ballorja (″)">Ballorja</button>
+   <span class="sep"></span>
+   <button id="prj" aria-pressed="false" title="Projeksionet ortogonale në π₁ (′) dhe në π₂ (″)">Projeksionet</button>
+  </div>
+  <div class="v3hint" id="v3hint">tërhiq: rrotullo · rrota: zmadho · dyklik: rikthe</div>
+  <div class="v3cap" id="v3cap"></div>
+ </div>
+ </div>
+ <input id="tl" type="range" min="0" max="1000" value="0" aria-label="Animacioni">
+</div>
+<script>
+'use strict';
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+
+/* ——— KONSTANTET E USHTRIMIT ——— */
+const U=37,O={x:372,y:452};                       /* px për cm · origjina O₁ në ekran */
+const PT={A:{x:2.5,y:0,z:1},B:{x:0,y:0,z:5},C:{x:6,y:0,z:3},K1:{x:10,y:11,z:11},
+          D:{x:9,y:0,z:1},E:{x:12,y:0,z:2},F:{x:8,y:0,z:6},K2:{x:0,y:5,z:7}};
+const SHIFT=15;                      /* bërthama e nxjerrë: zhvendosje 15 cm sipas x (sa fleta) */
+const VW=1240,VH=900;
+
+/* ——— NDIHMËSIT ——— */
+const H=p=>({x:O.x+p.x*U,y:O.y+p.y*U}),V=p=>({x:O.x+p.x*U,y:O.y-p.z*U});
+const f=(n,d=2)=>String(Math.round(n*10**d)/10**d).replace(/^-0$/,'0');
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const sub=(p,q)=>({x:p.x-q.x,y:p.y-q.y}),add=(p,q)=>({x:p.x+q.x,y:p.y+q.y});
+const mul=(p,k)=>({x:p.x*k,y:p.y*k}),dot=(p,q)=>p.x*q.x+p.y*q.y,cr=(p,q)=>p.x*q.y-p.y*q.x;
+const len=p=>Math.hypot(p.x,p.y),unit=p=>mul(p,1/(len(p)||1)),perp=e=>({x:e.y,y:-e.x});
+const mid=(p,q)=>({x:(p.x+q.x)/2,y:(p.y+q.y)/2});
+const P2=p=>`${f(p.x,1)} ${f(p.y,1)}`;
+let steps=[],dur=0,time=0,cur=0,playing=false,speed=1,last=0;
+function el(tag,a={},p){const n=document.createElementNS(NS,tag);for(const k in a)n.setAttribute(k,a[k]);if(p)p.appendChild(n);return n}
+const PA=(d,cls,o={})=>({k:'p',d,cls,rate:o.rate||420,...o});
+const L=(a,b,cls='aux',o={})=>PA(`M${P2(a)} L${P2(b)}`,cls,o);
+const T=(x,y,v,cls='',o={})=>({k:'t',x,y,v,cls,...o});
+const DOT=(p,cls='',o={})=>{const r=o.r||3.4;return PA(`M${f(p.x+r,2)} ${f(p.y,2)}A${r} ${r} 0 1 1 ${f(p.x-r,2)} ${f(p.y,2)}A${r} ${r} 0 1 1 ${f(p.x+r,2)} ${f(p.y,2)}`,'pt '+cls,{rate:110,fill:1,...o})};
+const st=()=>{const s={items:[]};steps.push(s);return s};
+
+/* teksti: _indeks poshtë, ^indeks lart, shenjat ′ ″ ‴ të ndara e të dukshme */
+function rich(node,v){
+ node.replaceChildren();const fs=parseFloat(getComputedStyle(node).fontSize)||14;
+ const lo=fs*.26,hi=-fs*.36,sz=f(fs*.72,2);let c=0;
+ const span=(t,tgt,a)=>{if(Math.abs(tgt-c)>1e-9)a.dy=f(tgt-c,2);const sp=el('tspan',a,node);sp.textContent=t;c=tgt};
+ const push=(t,tgt,small)=>{
+  const s=String(t).replace(/‴/g,'′′′').replace(/″/g,'′′');
+  for(const seg of s.split(/(′+)/).filter(Boolean)){
+   if(seg[0]==='′')span(seg,tgt,{'font-size':f((small?fs*.72:fs)*1.2,2),'letter-spacing':small?'.5':'.8'});
+   else span(seg,tgt,small?{'font-size':sz}:{});}
+ };
+ for(const part of String(v).split(/([_^][A-Za-z0-9]+)/).filter(Boolean)){
+  if(part[0]==='_')push(part.slice(1),lo,1);else if(part[0]==='^')push(part.slice(1),hi,1);else push(part,0,0)}
+}
+/* kllapa e lakuar e përmasave */
+function curly(a,b,n,r=6){
+ const e=unit(sub(b,a)),Ln=len(sub(b,a));r=Math.min(r,Ln/4);
+ const P=(t,o)=>({x:a.x+e.x*t+n.x*o,y:a.y+e.y*t+n.y*o}),m=Ln/2;
+ return `M${P2(P(0,0))} Q${P2(P(0,r))} ${P2(P(r,r))} L${P2(P(m-r,r))} Q${P2(P(m,r))} ${P2(P(m,2*r))}`
+      +` Q${P2(P(m,r))} ${P2(P(m+r,r))} L${P2(P(Ln-r,r))} Q${P2(P(Ln,r))} ${P2(P(Ln,0))}`;
+}
+function brace(s,p,q,label,off=0,at=.5,lo=9,rot=0){
+ const dv=sub(q,p),Ln=len(dv);if(Ln<10)return;
+ const e=unit(dv),n=mul(perp(e),off>=0?1:-1),o=Math.abs(off),r=6;
+ const a=add(p,mul(n,o)),b=add(q,mul(n,o));
+ s.items.push(PA(curly(a,b,n,r),'brace',{rate:700}));
+ if(label){const m=add(add(a,mul(sub(b,a),at)),mul(n,2*r+lo));
+  s.items.push(T(m.x,m.y+(rot?0:4),label,'dim',{anchor:'middle',rot}))}
+}
+/* vijë vizë-pikë (pozicioni i rrotulluar) — si shteg, sepse dasharray e përdor motori */
+function chain(a,b){
+ const Ln=len(sub(b,a)),e=unit(sub(b,a));
+ const n=Math.max(1,Math.round(Ln/26)),k=Ln/((n+1)*14+n*11);
+ let d='',t=0;
+ for(let i=0;i<=n;i++){
+  const p1=add(a,mul(e,t)),p2=add(a,mul(e,t+14*k));d+=`M${P2(p1)} L${P2(p2)} `;t+=14*k;
+  if(i<n){t+=5*k;const q1=add(a,mul(e,t)),q2=add(a,mul(e,t+1*k));d+=`M${P2(q1)} L${P2(q2)} `;t+=1*k+5*k}
+ }
+ return d;
+}
+/* harku i rrotullimit me shigjetë të mbushur; delta = kënd me shenjë (rad, sistemi i ekranit) */
+function arcR(s,c,p,delta){
+ const r=len(sub(p,c)),a0=Math.atan2(p.y-c.y,p.x-c.x),a1=a0+delta;
+ const q={x:c.x+r*Math.cos(a1),y:c.y+r*Math.sin(a1)},sg=Math.sign(delta);
+ s.items.push(PA(`M${P2(p)}A${f(r,2)} ${f(r,2)} 0 ${Math.abs(delta)>Math.PI?1:0} ${delta>0?1:0} ${P2(q)}`,'arc',{rate:260}));
+ const am=a0+delta*.62,pm={x:c.x+r*Math.cos(am),y:c.y+r*Math.sin(am)};
+ const tg={x:-Math.sin(am)*sg,y:Math.cos(am)*sg},nn=perp(tg);
+ const tip=add(pm,mul(tg,8)),b1=add(add(pm,mul(tg,-8)),mul(nn,3.6)),b2=add(add(pm,mul(tg,-8)),mul(nn,-3.6));
+ s.items.push(PA(`M${P2(tip)} L${P2(b1)} L${P2(b2)} Z`,'arrw',{rate:200,fill:1}));
+}
+/* vijëzimi i prerë brenda poligonit */
+function hatch(poly,sp=18,ang=-0.8){
+ const dir={x:Math.cos(ang),y:Math.sin(ang)},nr=perp(dir),ps=poly.map(p=>dot(p,nr));
+ const lo=Math.min(...ps),hi=Math.max(...ps);let d='';
+ for(let t=Math.ceil(lo/sp)*sp;t<hi;t+=sp){const pts=[];
+  for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],a=dot(p,nr)-t,b=dot(q,nr)-t;
+   if((a<=0&&b>0)||(a>0&&b<=0)){const u=a/(a-b);pts.push({x:p.x+(q.x-p.x)*u,y:p.y+(q.y-p.y)*u})}}
+  if(pts.length>1){pts.sort((p,q)=>dot(p,dir)-dot(q,dir));const A=pts[0],B=pts[pts.length-1];
+   if(len(sub(B,A))>2)d+=`M${P2(A)} L${P2(B)} `}}
+ return d;
+}
+/* kryqëzim segmentesh (për dukshmërinë) */
+function cross(p1,p2,p3,p4){
+ const d1=sub(p2,p1),d2=sub(p4,p3),den=cr(d1,d2);if(Math.abs(den)<1e-9)return null;
+ const t=cr(sub(p3,p1),d2)/den,u=cr(sub(p3,p1),d1)/den;
+ return(t>0&&t<1&&u>0&&u<1)?add(p1,mul(d1,t)):null;
+}
+
+/* ——— NDËRTIMI I USHTRIMIT ——— */
+function build(){
+ /* 1) Ndërtimi vektorial në cm (3-D) — asnjë koordinatë me dorë */
+ const s3=(p,q)=>({x:p.x-q.x,y:p.y-q.y,z:p.z-q.z}),a3=(p,q)=>({x:p.x+q.x,y:p.y+q.y,z:p.z+q.z}),
+       m3=(p,k)=>({x:p.x*k,y:p.y*k,z:p.z*k}),d3=(p,q)=>p.x*q.x+p.y*q.y+p.z*q.z,
+       c3=(a,b)=>({x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x}),l3=p=>Math.hypot(p.x,p.y,p.z);
+ const P={...PT};
+ /* M = gjurma e drejtëzës K₁K₂ (β) në π₂ (y = 0) */
+ const tM=PT.K1.y/(PT.K1.y-PT.K2.y),PMv=a3(PT.K1,m3(s3(PT.K2,PT.K1),tM));P.M=PMv;
+ /* çdo rrafsh ndihmës β nëpër K₁K₂ e pret π₂ në një drejtëz nëpër M″; parametri = pjerrësia e saj */
+ const sl=p=>(p.z-PMv.z)/(p.x-PMv.x);
+ const cut=(p,q,s)=>{const a=sl(p)-s,b=sl(q)-s;if(a*b>1e-15||Math.abs(a-b)<1e-15)return null;
+  const d=s3(q,p),u=(s*(p.x-PMv.x)-(p.z-PMv.z))/(d.z-s*d.x);return a3(p,m3(d,u))};
+ const sF=sl(P.F),sC=sl(P.C),sE=sl(P.E),sD=sl(P.D);       /* β₁ nëpër F, β₂ nëpër C, β₃ nëpër E, β₄ nëpër D */
+ /* pikat bazë 1…12: g1 mbi bazën ABC (piramida I), g2 mbi bazën DEF (piramida II) */
+ const g1={1:cut(P.A,P.B,sF),7:cut(P.B,P.C,sF),2:cut(P.A,P.B,sC),6:cut(P.A,P.B,sC),8:P.C,12:P.C,
+           3:cut(P.A,P.B,sE),5:cut(P.A,P.B,sE),9:cut(P.C,P.A,sE),11:cut(P.C,P.A,sE),4:cut(P.A,P.B,sD),10:cut(P.C,P.A,sD)};
+ const g2={1:P.F,7:P.F,2:cut(P.F,P.D,sC),12:cut(P.F,P.D,sC),6:cut(P.E,P.F,sC),8:cut(P.E,P.F,sC),
+           3:cut(P.F,P.D,sE),11:cut(P.F,P.D,sE),5:P.E,9:P.E,4:P.D,10:P.D};
+ const RN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+ /* pika romake k = gjeneratrisja K₁–k ∩ gjeneratrisja K₂–k (të dyja në të njëjtin rrafsh β) */
+ const R=[],TT=[],UU=[],ZE=[];
+ for(let i=1;i<=12;i++){const p=P.K1,d1=s3(g1[i],P.K1),q=P.K2,d2=s3(g2[i],P.K2),w=s3(q,p);
+  const det=-d1.x*d2.z+d2.x*d1.z,t=(-w.x*d2.z+d2.x*w.z)/det,u=(d1.x*w.z-d1.z*w.x)/det;
+  const X=a3(p,m3(d1,t)),Y=a3(q,m3(d2,u));R.push(X);TT.push(t);UU.push(u);ZE.push(l3(s3(X,Y)))}
+ /* gjysmëhapësirat e tetraedrave (për dukshmërinë) */
+ const tet=(K,a,b,c)=>{const hs=[],cen=m3(a3(a3(K,a),a3(b,c)),.25);
+  for(const [p,q,r] of [[K,a,b],[K,b,c],[K,c,a],[a,b,c]]){let nr=c3(s3(q,p),s3(r,p)),off=d3(nr,p);
+   if(d3(nr,cen)>off){nr=m3(nr,-1);off=-off}const L0=l3(nr);hs.push({n:m3(nr,1/L0),o:off/L0})}return hs};
+ const HI=tet(P.K1,P.A,P.B,P.C),HII=tet(P.K2,P.D,P.E,P.F);
+ const inRay=(p,v,hs)=>{let t0=-1e18,t1=1e18;for(const h of hs){const a=d3(h.n,v),b=h.o-1e-9-d3(h.n,p);
+   if(Math.abs(a)<1e-14){if(b<=0)return false;continue}if(a>0)t1=Math.min(t1,b/a);else t0=Math.max(t0,b/a)}
+  return t1>Math.max(t0,1e-7)+1e-9};
+ const VZ={x:0,y:0,z:1},VY={x:0,y:1,z:0};                 /* vëzhguesi: sipër (plani) · përpara (ballorja) */
+ const hid=(p,v,sol)=>sol.some(hs=>inRay(p,v,hs));
+ function runs(p,q,v,sol){const N=400,at=t=>hid(a3(p,m3(s3(q,p),t)),v,sol),out=[];
+  let cur=at(.5/N),t0=0;
+  for(let i=1;i<N;i++){const t=(i+.5)/N,h=at(t);if(h!==cur){let lo=(i-.5)/N,hi=t;
+    for(let k=0;k<50;k++){const md=(lo+hi)/2;if(at(md)===cur)lo=md;else hi=md}
+    out.push([t0,(lo+hi)/2,cur]);t0=(lo+hi)/2;cur=h}}
+  out.push([t0,1,cur]);return out}
+ const h1=p=>H(p),v2=p=>V(p),sh=p=>({...p,x:p.x+SHIFT}),ax=p=>({x:p.x,y:0,z:0});
+ const dash=(a,b,dl=9,gl=5)=>{const Ln=len(sub(b,a)),e=unit(sub(b,a)),k=Math.max(1,Math.round((Ln+gl)/(dl+gl)));
+  const dd=(Ln+gl)/k-gl;let d='';for(let i=0;i<k;i++){const t=i*(dd+gl);d+=`M${P2(add(a,mul(e,t)))} L${P2(add(a,mul(e,t+dd)))} `}return d};
+ const edge=(s,p,q,cls,view,sol=[HI,HII],rate=900)=>{const pr=view==='p'?h1:v2,v=view==='p'?VZ:VY;
+  for(const [t0,t1,h] of runs(p,q,v,sol)){const a=pr(a3(p,m3(s3(q,p),t0))),b=pr(a3(p,m3(s3(q,p),t1)));
+   if(len(sub(b,a))<.5)continue;s.items.push(h?PA(dash(a,b),cls,{rate}):L(a,b,cls,{rate}))}};
+ const lab=(p,v,dx,dy,cls='',o={})=>T(p.x+dx,p.y+dy,v,cls,{...o,auto:{x:p.x,y:p.y,dx,dy,rmax:o.rmax||17}});
+ const arrowTo=(tip,dir,cls='arh')=>{const e=unit(dir),nn=perp(e),b=add(tip,mul(e,-11));
+  return PA(`M${P2(tip)} L${P2(add(b,mul(nn,3.4)))} L${P2(add(b,mul(nn,-3.4)))} Z`,cls,{rate:200,fill:1})};
+
+ /* 2) Hapat logjikë */
+ const XL=O.x-9.7*U,XR=O.x+14.2*U,YT=O.y-8.6*U,YB=O.y+9.6*U;
+ let s=st();   /* 1 — boshtet dhe origjina O₁ (pa ndarje, pa −x, pa 1″/2′ — si në fletë) */
+ s.items.push(L({x:XL,y:O.y},{x:XR-14,y:O.y},'axis',{rate:1900}),
+  PA(`M${XR} ${O.y} L${XR-18} ${O.y-6} L${XR-18} ${O.y+6} Z`,'arh',{rate:200,fill:1}),
+  L({x:O.x,y:YT+14},{x:O.x,y:YB-14},'axis',{rate:1900}),
+  PA(`M${O.x} ${YT} L${O.x-6} ${YT+18} L${O.x+6} ${YT+18} Z`,'arh',{rate:200,fill:1}),
+  PA(`M${O.x} ${YB} L${O.x-6} ${YB-18} L${O.x+6} ${YB-18} Z`,'arh',{rate:200,fill:1}),
+  T(O.x-12,YT+12,'−y','',{anchor:'end'}),T(O.x+12,YT+12,'z'),
+  T(O.x-12,YB-2,'y','',{anchor:'end'}),T(O.x+12,YB-2,'−z'),
+  T(XR-4,O.y+24,'x','',{anchor:'end'}),
+  DOT(O,'',{r:5}),T(O.x-8,O.y+26,'O_1','gl big',{anchor:'end'}));
+
+ const BASEPT=(s,k)=>s.items.push(DOT(v2(P[k]),'c2'),L(v2(P[k]),h1(ax(P[k])),'aux',{rate:900}),DOT(h1(ax(P[k])),'c1',{r:2.8}));
+ s=st();   /* 2 — piramida I: baza ABC në π₂ (y = 0), kulmi K₁; të dy projeksionet me dukshmërinë përfundimtare */
+ for(const k of ['A','B','C'])BASEPT(s,k);
+ s.items.push(lab(v2(P.A),'A″',-10,6,'c2',{anchor:'end'}),lab(v2(P.B),'B″',-10,-6,'c2',{anchor:'end'}),lab(v2(P.C),'C″',10,-4,'c2'));
+ s.items.push(T(h1(P.A).x+3,O.y+18,'A′','s c1'),T(h1(P.B).x-6,O.y-7,'B′','s c1',{anchor:'end'}),T(h1(P.C).x+4,O.y+18,'C′','s c1'));
+ for(const [p,q] of [['A','B'],['B','C'],['C','A']])edge(s,P[p],P[q],'e2','v');
+ s.items.push(DOT(v2(P.K1),'c2'),lab(v2(P.K1),'K_1″',10,-6,'c2'),DOT(h1(P.K1),'c1'),lab(h1(P.K1),'K_1′',10,6,'c1'));
+ for(const k of ['A','B','C']){edge(s,P.K1,P[k],'e2','v');edge(s,P.K1,P[k],'e1','p')}
+
+ s=st();   /* 3 — piramida II: baza DEF në π₂, kulmi K₂ */
+ for(const k of ['D','E','F'])BASEPT(s,k);
+ s.items.push(lab(v2(P.D),'D″',10,6,'c2'),lab(v2(P.E),'E″',10,-2,'c2'),lab(v2(P.F),'F″',4,-12,'c2'));
+ const lD1=T(h1(P.D).x+3,O.y-7,'D′','s c1'),lE1=T(h1(P.E).x+4,O.y-7,'E′','s c1'),lF1=T(h1(P.F).x-2,O.y-7,'F′','s c1',{anchor:'end'});
+ s.items.push(lD1,lE1,lF1);
+ for(const [p,q] of [['D','E'],['E','F'],['F','D']])edge(s,P[p],P[q],'e2','v');
+ s.items.push(DOT(v2(P.K2),'c2'),T(v2(P.K2).x-9,v2(P.K2).y+5,'K_2″','c2',{anchor:'end'}),
+  DOT(h1(P.K2),'c1'),T(h1(P.K2).x-9,h1(P.K2).y+5,'K_2′','c1',{anchor:'end'}));
+ for(const k of ['D','E','F']){edge(s,P.K2,P[k],'e2','v');edge(s,P.K2,P[k],'e1','p')}
+
+ s=st();   /* 4 — drejtëza β = K₁K₂ dhe gjurma e saj M në π₂ (M″, M′ mbi boshtin x) */
+ s.items.push(L(v2(P.K1),v2(PMv),'e2 hh',{rate:700}),L(h1(P.K1),h1(PMv),'e1 hh',{rate:700}),
+  DOT(v2(PMv),'c2'),T(v2(PMv).x-8,v2(PMv).y+5,'M″','c2',{anchor:'end'}),
+  L(v2(PMv),h1(PMv),'aux',{rate:900}),DOT(h1(PMv),'c1'),T(h1(PMv).x-8,h1(PMv).y+18,'M′','c1',{anchor:'end'}),
+  lab(v2(a3(PMv,m3(s3(P.K1,PMv),.62))),'β″',0,-14,'gr c2'),lab(h1(a3(PMv,m3(s3(P.K1,PMv),.62))),'β′',4,14,'gr c1'));
+
+ /* rrafshi β_i: gjurma M″→ përtej kulmit, me shigjetë si në fletë */
+ const TRACE=(s,sl0,xe,nm)=>{const a=v2(PMv),b=v2({x:xe,y:0,z:PMv.z+sl0*(xe-PMv.x)});
+  s.items.push(L(a,add(b,mul(unit(sub(a,b)),2)),'e2 thin',{rate:900}),arrowTo(b,sub(b,a),'arrw'),T(b.x+5,b.y+5,nm,'gr c2'))};
+ /* gjeneratriset K₁–k dhe K₂–k në të dy pamjet, me dukshmërinë */
+ const GEN=(s,K,p)=>{if([P.A,P.B,P.C,P.D,P.E,P.F].includes(p))return; /* gjeneratrisja nëpër kulm = brinjë anësore, e vizatuar tashmë */
+ edge(s,K,p,'aux','v',[HI,HII],700);edge(s,K,p,'aux','p',[HI,HII],700)};
+ const BP=(s,p)=>s.items.push(DOT(v2(p),'c2',{r:2.8}),L(v2(p),h1(ax(p)),'aux',{rate:900}),DOT(h1(ax(p)),'c1',{r:2.6}));
+ const ROM=(s,i)=>s.items.push(DOT(v2(R[i]),'c4',{r:2.8}),lab(v2(R[i]),RN[i]+'″',0,-1,'xs c4',{rmax:12}),
+                               DOT(h1(R[i]),'c4',{r:2.8}),lab(h1(R[i]),RN[i]+'′',0,1,'xs c4',{rmax:12}));
+ const BLv=(p,v,dx,dy,an)=>lab(v2(p),v,dx,dy,'xs c2',{rmax:14,...(an?{anchor:an}:{})});
+ const BLp=(p,v,dx,dy)=>lab(h1(ax(p)),v,dx,dy,'xs c1',{rmax:14});
+
+ s=st();   /* 5 — β₁ nëpër F: 1 mbi AB, 7 mbi BC; F = 1 = 7 → I, VII */
+ TRACE(s,sF,11.0,'β″_1');BP(s,g1[1]);BP(s,g1[7]);
+ s.items.push(BLv(g1[1],'1″',-2,9),BLv(g1[7],'7″',6,-2),BLp(g1[1],'1′',-1,-8),BLp(g1[7],'7′',3,-8),
+  BLv(P.F,'1″7″',-4,10),BLp(P.F,'1′7′',-3,9));
+ for(const k of [1,7])GEN(s,P.K1,g1[k]);GEN(s,P.K2,P.F);ROM(s,0);ROM(s,6);
+
+ s=st();   /* 6 — β₂ nëpër C: 2 = 6 mbi AB; C = 8 = 12; 2 = 12 mbi FD; 6 = 8 mbi EF → II, VI, VIII, XII */
+ TRACE(s,sC,12.5,'β″_2');BP(s,g1[2]);BP(s,g2[2]);BP(s,g2[6]);
+ s.items.push(BLv(g1[2],'2″6″',-6,-4),BLp(g1[2],'2′6′',-2,10),BLv(P.C,'8″12″',4,9),BLp(P.C,'8′12′',0,-9),
+  BLv(g2[2],'2″12″',-4,-8),BLp(g2[2],'2′12′',-1,10),BLv(g2[6],'6″8″',2,-8),BLp(g2[6],'6′8′',-1,-9));
+ GEN(s,P.K1,g1[2]);GEN(s,P.K1,P.C);GEN(s,P.K2,g2[2]);GEN(s,P.K2,g2[6]);ROM(s,1);ROM(s,5);ROM(s,7);ROM(s,11);
+
+ s=st();   /* 7 — β₃ nëpër E: 3 = 5 mbi AB; 9 = 11 mbi CA; E = 5 = 9; 3 = 11 mbi FD → III, V, IX, XI */
+ TRACE(s,sE,12.9,'β″_3');BP(s,g1[3]);BP(s,g1[9]);BP(s,g2[3]);
+ s.items.push(BLv(g1[3],'3″5″',4,6),BLp(g1[3],'3′5′',0,10),BLv(g1[9],'9″11″',2,9),BLp(g1[9],'9′11′',0,-9),
+  BLv(g2[3],'3″11″',4,8),BLp(g2[3],'3′11′',2,10),BLv(P.E,'5″9″',2,9),BLp(P.E,'5′9′',0,10));
+ GEN(s,P.K1,g1[3]);GEN(s,P.K1,g1[9]);GEN(s,P.K2,g2[3]);GEN(s,P.K2,P.E);ROM(s,2);ROM(s,4);ROM(s,8);ROM(s,10);
+
+ s=st();   /* 8 — β₄ nëpër D: 4 mbi AB; 10 mbi CA; D = 4 = 10 → IV, X */
+ TRACE(s,sD,12.4,'β″_4');BP(s,g1[4]);BP(s,g1[10]);
+ s.items.push(BLv(g1[4],'4″',6,3),BLp(g1[4],'4′',2,-9),BLv(g1[10],'10″',0,-9),BLp(g1[10],'10′',0,-9),
+  BLv(P.D,'4″10″',-6,-6),BLp(P.D,'4′10′',2,10));
+ GEN(s,P.K1,g1[4]);GEN(s,P.K1,g1[10]);GEN(s,P.K2,P.D);ROM(s,3);ROM(s,9);
+
+ s=st();   /* 9 — vija e ndërhyrjes: dy unaza (hyrja I…VI mbi K₁AB, dalja VII…XII mbi K₁BC e K₁CA), me dukshmërinë */
+ const LOOPS=[[0,1,2,3,4,5],[6,11,10,9,8,7]];
+ for(const lp of LOOPS)for(let j=0;j<6;j++){const p=R[lp[j]],q=R[lp[(j+1)%6]];edge(s,p,q,'e4','v',[HI,HII],300);edge(s,p,q,'e4','p',[HI,HII],300)}
+
+ s=st();   /* 10 — bërthama e nxjerrë: e zhvendosur 15 cm sipas x, në të dy pamjet, me dukshmërinë e vet */
+ const RS=R.map(sh),HCs=[[...HI,...HII].map(h=>({n:h.n,o:h.o+h.n.x*SHIFT}))];
+ const DIM=(a,b,yd,txt)=>{s.items.push(L(a,b,'aux',{rate:900}),L(a,{x:a.x,y:yd-5},'aux'),L(b,{x:b.x,y:yd-5},'aux'),
+   L({x:a.x+10,y:yd},{x:b.x-10,y:yd},'brace',{rate:900}),arrowTo({x:a.x,y:yd},{x:-1,y:0},'arrw'),arrowTo({x:b.x,y:yd},{x:1,y:0},'arrw'),
+   T((a.x+b.x)/2,yd-6,txt,'dim',{anchor:'middle'}))};
+ DIM(v2(R[6]),v2(RS[6]),v2(R[6]).y-0.75*U,'15 cm');
+ DIM(h1(R[6]),h1(RS[6]),h1(R[6]).y-0.75*U,'15 cm');
+ const CE=[];for(const lp of LOOPS)for(let j=0;j<6;j++)CE.push([lp[j],lp[(j+1)%6]]);CE.push([0,6],[3,9],[4,8],[7,11]);
+ for(const [i,j] of CE){edge(s,RS[i],RS[j],'e4','p',HCs,300);edge(s,RS[i],RS[j],'e4','v',HCs,300)}
+ for(let i=0;i<12;i++)s.items.push(DOT(v2(RS[i]),'c4',{r:2.8}),lab(v2(RS[i]),RN[i]+'″',0,-1,'xs c4',{rmax:12}),
+   DOT(h1(RS[i]),'c4',{r:2.8}),lab(h1(RS[i]),RN[i]+'′',0,1,'xs c4',{rmax:12}));
+
+ install();placeLabels();
+ /* 3) Vetëkontrolli — gabimet duhet të dalin 0 */
+ const F6=v=>f(v,6),Q=p=>`(${F6(p.x)}; ${F6(p.y)}; ${F6(p.z)})`;
+ console.log('— vetëkontrolli V₃ —');
+ console.log('M = K₁K₂ ∩ π₂ =',Q(PMv),' (e saktë: −25/3; 0; 11/3)  gabimi =',f(Math.hypot(PMv.x+25/3,PMv.y,PMv.z-11/3),12),
+  '  kolineariteti M″K₂″K₁″ =',f(cr(sub(v2(P.K2),v2(PMv)),sub(v2(P.K1),v2(PMv))),10),'  M′K₂′K₁′ =',f(cr(sub(h1(P.K2),h1(PMv)),sub(h1(P.K1),h1(PMv))),10));
+ console.log('pjerrësitë e gjurmëve nga M″: A',F6(sl(P.A)),'B',F6(sl(P.B)),'C',F6(sl(P.C)),'| D',F6(sl(P.D)),'E',F6(sl(P.E)),'F',F6(sl(P.F)),
+  '→ [D,F] ⊂ [A,B]: piramida II e përshkon tërësisht piramidën I (prodirim → dy unaza)');
+ for(let i=1;i<=12;i++)console.log(`pika ${String(i).padStart(2)}: g1 ${Q(g1[i])} pjerrësia ${F6(sl(g1[i]))} | g2 ${Q(g2[i])} pjerrësia ${F6(sl(g2[i]))}  ndryshimi = ${f(Math.abs(sl(g1[i])-sl(g2[i])),12)}`);
+ R.forEach((p,i)=>console.log(`${RN[i].padEnd(4)} ${Q(p)}  t=${F6(TT[i])} u=${F6(UU[i])}  mospërputhja e gjeneratriseve = ${f(ZE[i],12)}`));
+ const onF=(p,hs)=>hs.filter(h=>Math.abs(d3(h.n,p)-h.o)<1e-9).length;
+ console.log('çdo pikë mbi faqe të të dy piramidave:',R.every(p=>onF(p,HI)>=1&&onF(p,HII)>=1)?'po':'JO',
+  '  brenda të dyjave (shmangia max):',f(Math.max(0,...R.map(p=>Math.max(...[...HI,...HII].map(h=>d3(h.n,p)-h.o)))),12));
+ const sameFace=(p,q,hs)=>hs.some(h=>Math.abs(d3(h.n,p)-h.o)<1e-9&&Math.abs(d3(h.n,q)-h.o)<1e-9);
+ console.log('brinjët e unazave kanë faqe të përbashkët në të dy piramidat:',LOOPS.every(lp=>lp.every((a,j)=>sameFace(R[a],R[lp[(j+1)%6]],HI)&&sameFace(R[a],R[lp[(j+1)%6]],HII)))?'po (12/12)':'JO');
+ const plan=(ids,hs)=>Math.max(...ids.map(i=>Math.abs(d3(hs.n,R[i])-hs.o)));
+ console.log('unaza I…VI në faqen K₁AB: shmangia =',f(plan([0,1,2,3,4,5],HI[0]),12),'   VIII–XII mbi brinjën K₁C: shmangia =',
+  f(Math.max(...[7,11].map(i=>l3(c3(s3(R[i],P.K1),s3(P.C,P.K1)))/l3(s3(P.C,P.K1)))),12));
+ console.log('I dhe VII janë pika të ndryshme: |I VII| =',F6(l3(s3(R[0],R[6]))),'cm');
+ console.log('bërthama: 12 kulme, 16 brinjë (V−E+F = 12−16+6 = 2), zhvendosja =',f(RS[0].x-R[0].x,10),'cm');
+ /* 4) Skena 3-D — të njëjtat pika e të njëjtët hapa, në hapësirë (motori M3 më poshtë) */
+ {
+  const lq=(p,q,t)=>a3(p,m3(s3(q,p),t)),ex=(p,d,k)=>a3(p,m3(d,k/l3(d)));
+  const T1=M3.poli([[P.A,P.B,P.C],[P.K1,P.A,P.B],[P.K1,P.B,P.C],[P.K1,P.C,P.A]],{c:'k1'});
+  const T2=M3.poli([[P.D,P.E,P.F],[P.K2,P.D,P.E],[P.K2,P.E,P.F],[P.K2,P.F,P.D]],{c:'k2'});
+  const PIR=(q,b,Kk,kn,c,lb)=>{   /* piramida: baza në π₂, kulmi, brinjët anësore */
+   b.forEach((k,i)=>q.D(P[k],c,{par:i>0,pr:1}));
+   b.forEach((k,i)=>q.L(P[k],P[b[(i+1)%3]],c,{pr:1}));
+   b.forEach(k=>q.T(P[k],k,c,lb[k]));
+   q.D(P[Kk],c,{pr:1});q.T(P[Kk],kn,c,lb[Kk]);
+   b.forEach((k,i)=>q.L(P[Kk],P[k],c,{par:i>0,pr:1}))};
+  let q=M3.hap(1);   /* 2 — piramida I: baza ABC në π₂, kulmi K₁ */
+  PIR(q,['A','B','C'],'K1','K_1','k1',{A:{dx:-.4,dy:1},B:{dx:-1,dy:-.4},C:{dx:.6,dy:-1},K1:{dx:1,dy:-.4}});q.S(T1);
+  q=M3.hap(2);       /* 3 — piramida II: baza DEF në π₂, kulmi K₂ */
+  PIR(q,['D','E','F'],'K2','K_2','k2',{D:{dx:-.2,dy:1},E:{dx:1,dy:.3},F:{dx:.2,dy:-1},K2:{dx:-1,dy:-.4}});q.S(T2);
+  q=M3.hap(3);       /* 4 — drejtëza β = K₁K₂ dhe gjurma e saj M në π₂ */
+  q.L(PMv,ex(P.K1,s3(P.K1,PMv),.7),'kn m',{pr:1});q.D(PMv,'kn',{pr:1});q.T(PMv,'M','kn',{dx:-1,dy:0});
+  q.T(lq(PMv,P.K2,.45),'β','kn it',{dx:0,dy:-1});
+  /* 5–8 — rrafshet β₁…β₄ nëpër K₁K₂: gjeneratriset nga K₁ e K₂ dhe pikat e prerjes */
+  const KM=s3(P.K1,PMv),Y0={n:{x:0,y:1,z:0},o:0};
+  [[4,sF,11.0,[[1,'1'],[7,'7']],[[1,0]],[0,6]],
+   [5,sC,12.5,[[2,'2,6'],[8,0]],[[2,'2,12'],[6,'6,8']],[1,5,7,11]],
+   [6,sE,12.9,[[3,'3,5'],[9,'9,11']],[[3,'3,11'],[5,0]],[2,4,8,10]],
+   [7,sD,12.4,[[4,'4'],[10,'10']],[[4,0]],[3,9]]].forEach(([i,sl0,xe,b1,b2,rr],j)=>{const q=M3.hap(i);
+   const te={x:xe,y:0,z:PMv.z+sl0*(xe-PMv.x)};
+   q.L(PMv,te,'kn',{arr:1});
+   const G1=b1.map(([k,lb])=>[g1[k],lb]),G2=b2.map(([k,lb])=>[g2[k],lb]);
+   const pa=M3.patch([PMv,P.K1,P.K2,...G1.map(g=>g[0]),...G2.map(g=>g[0]),...rr.map(k=>R[k])],c3(KM,{x:1,y:0,z:sl0}),.5,Y0);
+   q.F(pa,{rest:0,op:.13});q.T(te,'β_'+(j+1),'kn it',{dx:1,dy:0,pri:.9});
+   for(const [p,lb] of G1)lb?(q.D(p,'k1',{r:2.6}),q.L(P.K1,p,'k1 f'),q.T(p,lb,'k1 xs')):q.L(P.K1,p,'k1 m',{rest:0});
+   for(const [p,lb] of G2)lb?(q.D(p,'k2',{r:2.6}),q.L(P.K2,p,'k2 f'),q.T(p,lb,'k2 xs')):q.L(P.K2,p,'k2 m',{rest:0});
+   for(const k of rr){q.D(R[k],'kb',{pr:1});q.T(R[k],RN[k],'kb s')}});
+  q=M3.hap(8);       /* 9 — dy unaza: hyrja I…VI, dalja VII…XII */
+  for(const lp of LOOPS)q.P(lp.map(k=>R[k]),'kb',{closed:1,pr:1,w:1.4});
+  q=M3.hap(9);       /* 10 — bërthama: shfaqet në vend, pastaj nxirret 15 cm sipas x */
+  const mv=M3.mover(),COR=M3.poli(M3.hull(R),{c:'kb',mv,al:.62});
+  q.S(COR,{w:1.4});
+  for(const [i,j] of CE)q.L(R[i],R[j],'kb',{mv,pr:1,w:.12});
+  q.M(mv,{x:SHIFT,y:0,z:0},{w:3.2});
+  const tp=R.reduce((a,p)=>p.z>a.z?p:a),zd=tp.z+1.1,A0={x:tp.x,y:tp.y,z:zd},A1={x:tp.x+SHIFT,y:tp.y,z:zd};
+  q.L(tp,{...A0,z:zd+.35},'dm',{vis:false,w:.3});q.L({...tp,x:tp.x+SHIFT},{...A1,z:zd+.35},'dm',{vis:false,w:.3,par:1});
+  q.L(A0,A1,'dm',{arr:2,vis:false,w:.8});q.T(lq(A0,A1,.8),SHIFT+' cm','dm s',{dx:0,dy:-1,vis:false});
+  R.forEach((p,i)=>{q.D(p,'kb',{mv,w:.06});q.T(p,RN[i],'kb s',{mv,w:.06})});
+  M3.nis({O:'O_1',th:-.6,ph:.32,cap:[
+   'Rrafshet e projeksionit π₁ (horizontal) dhe π₂ (ballor), boshtet x, y, z dhe origjina O₁',
+   'Piramida I: baza ABC në π₂ (y = 0) dhe kulmi K₁',
+   'Piramida II: baza DEF në π₂ dhe kulmi K₂',
+   'Drejtëza β = K₁K₂ dhe gjurma e saj M në π₂ — të gjitha rrafshet ndihmëse kalojnë nëpër K₁K₂',
+   'β₁ nëpër F: gjeneratriset K₁1, K₁7 priten me brinjën K₂F → I, VII',
+   'β₂ nëpër C: K₁2 = K₁6 dhe brinja K₁C priten me K₂2 = K₂12 e K₂6 = K₂8 → II, VI, VIII, XII',
+   'β₃ nëpër E: K₁3 = K₁5, K₁9 = K₁11 me K₂3 = K₂11 dhe brinjën K₂E → III, V, IX, XI',
+   'β₄ nëpër D: K₁4 dhe K₁10 priten me brinjën K₂D → IV, X',
+   'Vija e ndërhyrjes: dy unaza — hyrja I…VI mbi K₁AB, dalja VII…XII mbi K₁BC e K₁CA',
+   'Bërthama e ndërhyrjes nxirret 15 cm sipas boshtit x, me dukshmërinë e vet']});
+ }
+}
+
+
+/* ——— VENDOSJA E ETIKETAVE: pa prerje me vija, pika a etiketa të tjera ———
+   Çdo etiketë pikë provon pozicione rreth pikës së vet (drejtimi i preferuar = ai i fletës)
+   dhe merr atë me më pak përplasje; vijat e hapave të mëvonshëm merren parasysh. */
+function placeLabels(){
+ const CELL=8,G=new Map(),key=(i,j)=>i*4096+j;
+ const all=[];for(const s of steps)for(const it of s.items)all.push(it);
+ for(const it of all)if(it.k==='p'&&!/arrw|arh/.test(it.cls)){const L=it.len,nn=Math.ceil(L/1.6);
+  for(let k=0;k<=nn;k++){const q=it.n.getPointAtLength(L*k/nn),kk=key(Math.floor(q.x/CELL),Math.floor(q.y/CELL));
+   if(!G.has(kk))G.set(kk,[]);G.get(kk).push(q.x,q.y,/pt/.test(it.cls)?30:/aux|brace/.test(it.cls)?3:8)}}
+ const hits=(b,m=1.6)=>{let c=0;for(let i=Math.floor((b.x0-m)/CELL);i<=Math.floor((b.x1+m)/CELL);i++)
+  for(let j=Math.floor((b.y0-m)/CELL);j<=Math.floor((b.y1+m)/CELL);j++){const a=G.get(key(i,j));if(!a)continue;
+   for(let k=0;k<a.length;k+=3)if(a[k]>b.x0-m&&a[k]<b.x1+m&&a[k+1]>b.y0-m&&a[k+1]<b.y1+m)c+=a[k+2]}return c};
+ const box=it=>{const r=it.n.getBBox();return {x0:r.x,y0:r.y+2,x1:r.x+r.width,y1:r.y+r.height-2}};
+ const fixed=all.filter(it=>it.k==='t'&&!it.auto).map(box);
+ const autos=all.filter(it=>it.k==='t'&&it.auto);
+ const ov=(a,b)=>Math.max(0,Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)+2)*Math.max(0,Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)+2);
+ const setPos=(it,cx,cy,w,h,y0off)=>{it.x=cx;it.y=cy-h/2-y0off;it.n.setAttribute('x',f(it.x,1));it.n.setAttribute('y',f(it.y,1));
+  it.n.setAttribute('text-anchor','middle')};
+ for(const it of autos){it.n.setAttribute('text-anchor','middle');it.n.setAttribute('x',0);it.n.setAttribute('y',0);
+  const r=it.n.getBBox();it.w=r.width;it.h=r.height-4;it.y0off=r.y+2;}
+ const placed=new Map();
+ const cost=(it,cx,cy)=>{const b={x0:cx-it.w/2,x1:cx+it.w/2,y0:cy-it.h/2,y1:cy+it.h/2};
+  let c=hits(b);for(const o of fixed)c+=ov(b,o)*40;for(const [o,ob] of placed)if(o!==it)c+=ov(b,ob)*40;
+  if(b.x0<4||b.x1>VW-4||b.y0<4||b.y1>VH-4)c+=1e5;return {c,b}};
+ const cand=it=>{const a=it.auto,pd=Math.atan2(a.dy,a.dx),out=[];
+  for(const r of [3,5,8,12,17,23,30,38].filter(r=>r<=a.rmax))for(let k=0;k<24;k++){const an=k/24*2*Math.PI,d={x:Math.cos(an),y:Math.sin(an)};
+   const ext=Math.abs(d.x)*it.w/2+Math.abs(d.y)*it.h/2;let da=Math.abs(an-pd)%(2*Math.PI);if(da>Math.PI)da=2*Math.PI-da;
+   out.push({cx:a.x+d.x*(r+ext),cy:a.y+d.y*(r+ext),pen:r*4+da*(a.rmax<12?40:12)})}return out};
+ for(let pass=0;pass<3;pass++)for(const it of autos){let best=null;
+  for(const c of cand(it)){const {c:cc,b}=cost(it,c.cx,c.cy),tot=cc+c.pen;if(!best||tot<best.tot)best={tot,b,c}}
+  placed.set(it,best.b);it.best=best}
+ for(const it of autos){const c=it.best.c;setPos(it,c.cx,c.cy,it.w,it.h,it.y0off)}
+}
+/* ——— MOTORI 3-D (nuk ndryshohet) ———
+   Pamja hapësinore djathtas, e sinkronizuar me kohën e animacionit 2-D (i njëjti rrëshqitës, të njëjtët hapa).
+   Skena përshkruhet në pjesën 4) të build():  q=M3.hap(i) për hapin i (0 = hapi i parë), pastaj
+     q.L(a,b,kl,o) segment · q.P(pikat,kl,o) vijë e thyer · q.F(pikat,o) faqe e tejdukshme · q.D(p,kl,o) pikë
+     q.T(p,tekst,kl,o) etiketë · q.S(trupi,o) trupi · q.M(lëvizja,v,o) zhvendosje e animuar · q.A(k) ngurtësia
+     q.ph() nis një fazë të re brenda hapit (faqet me rest zbehen në fund të fazës së tyre).
+   Trupat: M3.poli(faqet) poliedër konveks · M3.sweep({c0,c1,R0,R1,z1}) kon/cilindër me prerje rrethore horizontale.
+   Klasat: ax boshtet · gr ndihmëse · k1 trupi I · k2 trupi II · kb ndërhyrja dhe bërthama · kn elementet ndihmëse
+           · dm përmasat · p1/p2 vija mbi π₁/π₂ — shtesa: f e hollë · m mesatare · dd vizë-pikë · dt pika-pika
+           · xs/s/big madhësia e tekstit · it shkronjë e pjerrët (greke).
+   Opsionet: w pesha kohore · par njëkohësisht me të mëparshmin · rest dukshmëria pas fazës · off hapi ku zhduket
+             pr projeksionet në π₁, π₂ · po vetëm me projeksionet · vis:false pa provë dukshmërie · mv lëvizja
+             closed · fine (lakore e dendur) · arr shigjeta (2 = në të dy skajet) · op errësia e faqes · c ngjyra e faqes.
+   Projeksion ortogonal (paralel); kamera rrotullohet rreth boshtit z. Dukshmëria: rreze drejt shikuesit
+   kundrejt trupave të pranishëm — e plotë = e dukshme, me viza = e padukshme, si në vizatimin 2-D. */
+const M3=(()=>{
+ const s3=(p,q)=>({x:p.x-q.x,y:p.y-q.y,z:p.z-q.z}),a3=(p,q)=>({x:p.x+q.x,y:p.y+q.y,z:p.z+q.z}),
+  m3=(p,k)=>({x:p.x*k,y:p.y*k,z:p.z*k}),d3=(p,q)=>p.x*q.x+p.y*q.y+p.z*q.z,
+  c3=(a,b)=>({x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x}),l3=p=>Math.hypot(p.x,p.y,p.z),
+  u3=p=>m3(p,1/(l3(p)||1)),lp=(p,q,t)=>({x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t,z:p.z+(q.z-p.z)*t}),Z3={x:0,y:0,z:0};
+ const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>t<.5?2*t*t:1-2*(1-t)*(1-t),TAU=2*Math.PI;
+ /* ngjyrat */
+ const CO={ax:'#1d3238',gr:'#8e9b9e',k1:'#2b6cb0',k2:'#b23a48',kb:'#2f7d4f',kn:'#6a58b5',dm:'#5f737a',p1:'#087e86',p2:'#b9602c'};
+ const LW={ax:1.6,gr:1,k1:2,k2:2,kb:2.8,kn:1.6,dm:1,p1:1.1,p2:1.1};
+ const FC={k1:['#7fa7d4','#e3edf8'],k2:['#d08891','#f9e3e6'],kb:['#6db383','#ddf2e2']};
+ const HL='#d28b28',PAPER='#fffef9';
+ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),HX={};
+ const mixc=(a,b,t)=>{const A=HX[a]||(HX[a]=hex(a)),B=HX[b]||(HX[b]=hex(b));return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'};
+ const HP=[],MOV=[],ALL=[];
+ let cv,ctx,oc,ox,box,W=1,H=1,DPR=1,K0=20,K=20,CEN=Z3,SC={x:0,y:0},E={x:0,y:1,z:0},RR={x:1,y:0,z:0},UU={x:0,y:0,z:1},LT=Z3,PL=null;
+ let OCC=[],AMUL=1,FIT=[],CAP=[],orbit=true,prj=false,need=true,drag=null,idle=0,lastTs=0;
+ const cam={th:-.55,ph:.42,zoom:1,tw:null},DEF={th:-.55,ph:.42},PTR=new Map();
+
+ /* ——— ndërtimi i skenës ——— */
+ function hap(i){const h=HP[i]||(HP[i]={it:[],ph:0});
+  const add=(o,x)=>{const it=Object.assign(o,x||{});it.ph=h.ph;h.it.push(it);return it};
+  const api={ph(){h.ph++;return api},
+   L:(a,b,k='gr',o)=>add({t:'L',ps:[a,b],k},o),P:(ps,k='gr',o)=>add({t:'P',ps,k},o),F:(ps,o)=>add({t:'F',ps,k:'kn'},o),
+   D:(p,k='gr',o)=>add({t:'D',p,k},o),T:(p,v,k='',o)=>add({t:'T',p,v,k},o),S:(s,o)=>add({t:'S',s,k:''},o),
+   M:(mv,d,o)=>add({t:'M',mv,d,k:''},o),A:(to,o)=>add({t:'A',to,k:''},o)};
+  return api}
+ const newell=ps=>{const n={x:0,y:0,z:0};for(let i=0;i<ps.length;i++){const a=ps[i],b=ps[(i+1)%ps.length];
+  n.x+=(a.y-b.y)*(a.z+b.z);n.y+=(a.z-b.z)*(a.x+b.x);n.z+=(a.x-b.x)*(a.y+b.y)}return u3(n)};
+ /* poliedër konveks nga faqet (normalet e jashtme gjenden vetë) */
+ function poli(faces,o={}){let c=Z3,k=0;for(const f of faces)for(const p of f){c=a3(c,p);k++}c=m3(c,1/k);
+  const fs=faces.map(ps=>{let n=newell(ps),off=d3(n,ps[0]);if(d3(n,c)>off){n=m3(n,-1);off=-off}return {ps,n,o:off}});
+  return {k:'poly',fs,hs:fs.map(f=>({n:f.n,o:f.o})),c:'k1',al:.5,cen:c,pts:faces.flat(),...o}}
+ /* trup me prerje rrethore horizontale: qendra dhe rrezja lineare sipas z (koni i pjerrët, cilindri i pjerrët) */
+ function sweep(o){const S={k:'sw',c:'k1',al:.5,N:96,...o},z1=S.z1,N=S.N;
+  S.dc={x:(S.c1.x-S.c0.x)/z1,y:(S.c1.y-S.c0.y)/z1};S.dR=(S.R1-S.R0)/z1;
+  S.at=(ph,z)=>{const R=S.R0+S.dR*z;return {x:S.c0.x+S.dc.x*z+R*Math.cos(ph),y:S.c0.y+S.dc.y*z+R*Math.sin(ph),z}};
+  S.nr=ph=>{const c=Math.cos(ph),s=Math.sin(ph);return u3({x:c,y:s,z:-(c*S.dc.x+s*S.dc.y)-S.dR})};
+  S.fs=[];for(let j=0;j<N;j++){const a=j/N*TAU,b=(j+1)/N*TAU;S.fs.push({ps:[S.at(a,0),S.at(b,0),S.at(b,z1),S.at(a,z1)],n:S.nr((a+b)/2)})}
+  S.fs.push({ps:Array.from({length:N},(_,j)=>S.at(j/N*TAU,0)),n:{x:0,y:0,z:-1}});
+  if(S.R1>1e-9)S.fs.push({ps:Array.from({length:N},(_,j)=>S.at(j/N*TAU,z1)),n:{x:0,y:0,z:1}});
+  S.cen={x:(S.c0.x+S.c1.x)/2,y:(S.c0.y+S.c1.y)/2,z:z1/2};
+  S.pts=[];for(let j=0;j<24;j++){S.pts.push(S.at(j/24*TAU,0),S.at(j/24*TAU,z1))}return S}
+ /* mbështjella konvekse e pikave (faqet si shumëkëndësha, me pikat kolineare brenda) */
+ function hull(pts){const F=[],seen=new Set(),n=pts.length;
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)for(let k=j+1;k<n;k++){
+   let N=c3(s3(pts[j],pts[i]),s3(pts[k],pts[i]));const L=l3(N);if(L<1e-9)continue;N=m3(N,1/L);let o=d3(N,pts[i]),pos=0,neg=0;
+   for(const p of pts){const d=d3(N,p)-o;if(d>1e-7)pos++;else if(d<-1e-7)neg++}
+   if(pos&&neg)continue;if(pos){N=m3(N,-1);o=-o}
+   const on=[];pts.forEach((p,ix)=>{if(Math.abs(d3(N,p)-o)<1e-7)on.push(ix)});const key=on.join(',');if(seen.has(key))continue;seen.add(key);
+   const P=on.map(ix=>pts[ix]);let c=Z3;for(const p of P)c=a3(c,p);c=m3(c,1/P.length);const e1=u3(s3(P[0],c)),e2=c3(N,e1);
+   const an=p=>Math.atan2(d3(s3(p,c),e2),d3(s3(p,c),e1));P.sort((a,b)=>an(a)-an(b));F.push(P)}
+  return F}
+ function hull2(P){const p=[...P].sort((a,b)=>a.x-b.x||a.y-b.y),cr=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x),lo=[],up=[];
+  for(const q of p){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=1e-12)lo.pop();lo.push(q)}
+  for(const q of p.reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=1e-12)up.pop();up.push(q)}
+  lo.pop();up.pop();return lo.concat(up)}
+ const clipP=(ps,n,o)=>{const out=[];for(let i=0;i<ps.length;i++){const a=ps[i],b=ps[(i+1)%ps.length],fa=d3(n,a)-o,fb=d3(n,b)-o;
+  if(fa>=0)out.push(a);if((fa>=0)!==(fb>=0))out.push(lp(a,b,fa/(fa-fb)))}return out};
+ /* copa e rrafshit me normale N që mbulon pikat e dhëna (+ kufi), e prerë nga gjysmëhapësira clip (n·p ≥ o) */
+ function patch(pts,N,mrg=.5,clip){N=u3(N);const o=pts[0],e1=u3(Math.abs(N.z)<.9?c3(N,{x:0,y:0,z:1}):c3(N,{x:1,y:0,z:0})),e2=c3(N,e1);
+  const ex=[];for(const p of hull2(pts.map(p=>({x:d3(s3(p,o),e1),y:d3(s3(p,o),e2)}))))
+   for(let k=0;k<16;k++){const a=k/16*TAU;ex.push({x:p.x+mrg*Math.cos(a),y:p.y+mrg*Math.sin(a)})}
+  let poly=hull2(ex).map(p=>a3(o,a3(m3(e1,p.x),m3(e2,p.y))));if(clip)poly=clipP(poly,clip.n,clip.o);return poly}
+ const rreth=(c,R,z,N=120)=>Array.from({length:N},(_,j)=>({x:c.x+R*Math.cos(j/N*TAU),y:c.y+R*Math.sin(j/N*TAU),z}));
+ const mover=()=>{const m={off:Z3,tot:Z3};MOV.push(m);return m};
+
+ /* ——— dukshmëria: rreze drejt shikuesit ——— */
+ const inRay=(p,v,hs)=>{let t0=-1e18,t1=1e18;for(const h of hs){const a=d3(h.n,v),b=h.o-1e-9-d3(h.n,p);
+   if(Math.abs(a)<1e-14){if(b<=0)return false;continue}if(a>0)t1=Math.min(t1,b/a);else t0=Math.max(t0,b/a)}
+  return t1>Math.max(t0,1e-7)+1e-9};
+ function hitSw(S,P,v){const TOL=1e-9;let ta=1e-7,tb=1e4;
+  if(Math.abs(v.z)<1e-12){if(!(P.z>TOL&&P.z<S.z1-TOL))return false}
+  else{let t0=(TOL-P.z)/v.z,t1=(S.z1-TOL-P.z)/v.z;if(t0>t1){const x=t0;t0=t1;t1=x}ta=Math.max(ta,t0);tb=Math.min(tb,t1);if(ta>=tb)return false}
+  const d0x=P.x-S.c0.x-S.dc.x*P.z,d0y=P.y-S.c0.y-S.dc.y*P.z,d1x=v.x-S.dc.x*v.z,d1y=v.y-S.dc.y*v.z,r0=S.R0+S.dR*P.z,r1=S.dR*v.z;
+  const A=d1x*d1x+d1y*d1y-r1*r1,B=2*(d0x*d1x+d0y*d1y-r0*r1),C=d0x*d0x+d0y*d0y-r0*r0,g=t=>(A*t+B)*t+C;
+  let mn=Math.min(g(ta),g(tb));if(A>0){const tv=-B/(2*A);if(tv>ta&&tv<tb)mn=Math.min(mn,g(tv))}return mn<-TOL}
+ const hidW=(P,occ)=>{for(const S of occ){const Q=S.mv?s3(P,S.mv.off):P;if(S.k==='poly'?inRay(Q,E,S.hs):hitSw(S,Q,E))return true}return false};
+ /* pjesët e dukshme / të padukshme të një vije të thyer (në ekran) */
+ function visRuns(ps,novis,fine,ex){const occ=ex?OCC.filter(S=>S!==ex):OCC,out=[];
+  if(novis||!occ.length)return [{pts:ps.map(pj),h:false}];
+  const f=P=>hidW(P,occ);
+  if(fine){ /* lakore e dendur mbi sipërfaqe të lakuara: provohen kulmet (mesi i kordës bie brenda trupit konveks) */
+   const hv=ps.map(f);let cur=null;for(let i=0;i<ps.length-1;i++){const h=hv[i]&&hv[i+1];
+    if(!cur||cur.h!==h){cur={pts:[pj(ps[i])],h};out.push(cur)}cur.pts.push(pj(ps[i+1]))}return out}
+  for(let i=0;i<ps.length-1;i++){const A=ps[i],B=ps[i+1],a=pj(A),b=pj(B),N=Math.max(4,Math.min(64,Math.round(Math.hypot(b.x-a.x,b.y-a.y)/6)));
+   const g=t=>f(lp(A,B,t));let c=g(.5/N),t0=0;const rs=[];
+   for(let j=1;j<N;j++){const tt=(j+.5)/N,h=g(tt);if(h!==c){let lo=(j-.5)/N,hi=tt;for(let k=0;k<12;k++){const md=(lo+hi)/2;if(g(md)===c)lo=md;else hi=md}
+     rs.push([t0,(lo+hi)/2,c]);t0=(lo+hi)/2;c=h}}
+   rs.push([t0,1,c]);
+   for(const [u0,u1,h] of rs){const p1=pj(lp(A,B,u1)),last=out[out.length-1];
+    if(last&&last.h===h&&u0===0)last.pts.push(p1);else out.push({pts:[pj(lp(A,B,u0)),p1],h})}}
+  return out}
+
+ /* ——— kamera dhe projeksioni ——— */
+ const basis=(th,ph)=>{const cp=Math.cos(ph),sp=Math.sin(ph),ct=Math.cos(th),st=Math.sin(th);
+  return {E:{x:cp*st,y:cp*ct,z:sp},R:{x:ct,y:-st,z:0},U:{x:-st*sp,y:-ct*sp,z:cp}}};
+ const pj=p=>{const x=p.x-CEN.x,y=p.y-CEN.y,z=p.z-CEN.z;return {x:SC.x+K*(x*RR.x+y*RR.y+z*RR.z),y:SC.y-K*(x*UU.x+y*UU.y+z*UU.z)}};
+ const dep=p=>(p.x-CEN.x)*E.x+(p.y-CEN.y)*E.y+(p.z-CEN.z)*E.z;
+ /* kuadrimi: për çdo hap, shkalla dhe qendra që mbajnë brenda gjithçka e shfaqur deri atëherë (në orbitë, plan e ballore) */
+ let FK=[];
+ function fit(){const top=46,bot=38,side=8,aw=Math.max(60,W-2*side),ah=Math.max(60,H-top-bot);
+  const vw=[[0,Math.PI/2],[0,0]];for(let i=0;i<24;i++)vw.push([i/24*TAU,DEF.ph]);
+  const B=vw.map(([th,ph])=>basis(th,ph));
+  FK=FIT.map(P=>{const b={x0:1e9,x1:-1e9,y0:1e9,y1:-1e9,z0:1e9,z1:-1e9};for(const p of P){b.x0=Math.min(b.x0,p.x);b.x1=Math.max(b.x1,p.x);b.y0=Math.min(b.y0,p.y);b.y1=Math.max(b.y1,p.y);b.z0=Math.min(b.z0,p.z);b.z1=Math.max(b.z1,p.z)}
+   const c={x:(b.x0+b.x1)/2,y:(b.y0+b.y1)/2,z:(b.z0+b.z1)/2};let k=1e9;
+   for(const V of B){let mx=1e-6,my=1e-6;for(const p of P){const x=p.x-c.x,y=p.y-c.y,z=p.z-c.z;mx=Math.max(mx,Math.abs(x*V.R.x+y*V.R.y+z*V.R.z));my=Math.max(my,Math.abs(x*V.U.x+y*V.U.y+z*V.U.z))}
+    k=Math.min(k,aw/(2*mx),ah/(2*my))}
+   return {k,c}});
+  SC={x:W/2,y:top+ah/2}}
+ function frameAt(t){let i=0;for(let j=0;j<steps.length;j++)if(t>=steps[j].start)i=j;i=Math.min(i,FK.length-1);
+  const a=FK[Math.max(0,i-1)],b=FK[i],u=ease(cl((t-steps[i].start)/1.4));K0=a.k+(b.k-a.k)*u;CEN=lp(a.c,b.c,u)}
+ function view(v){const to=v==='top'?{th:0,ph:Math.PI/2}:v==='front'?{th:0,ph:0}:{th:DEF.th,ph:DEF.ph};
+  const d=(((to.th-cam.th)%TAU)+3*Math.PI)%TAU-Math.PI;
+  cam.tw={a:{th:cam.th,ph:cam.ph,zoom:cam.zoom},b:{th:cam.th+d,ph:to.ph,zoom:1},t0:performance.now(),d:900};setOrbit(v==='iso')}
+ function setOrbit(on){orbit=on;idle=0;const b=document.getElementById('orb');if(b)b.setAttribute('aria-pressed',on);need=true}
+
+ /* ——— vizatimi ——— */
+ const FNT=(sz,it)=>it?`italic ${sz}px "Times New Roman",Times,serif`:`${sz}px Arial,Helvetica,sans-serif`;
+ const parts=(v,sz)=>String(v).split(/([_^][A-Za-z0-9]+)/).filter(Boolean).map(s=>s[0]==='_'?{t:s.slice(1),z:sz*.72,dy:sz*.3}:s[0]==='^'?{t:s.slice(1),z:sz*.72,dy:-sz*.36}:{t:s,z:sz,dy:0});
+ function rtext(v,cx,cy,sz,it,col,a){const ps=parts(v,sz);let w=0;for(const p of ps){ctx.font=FNT(p.z,it);p.w=ctx.measureText(p.t).width;w+=p.w}
+  ctx.globalAlpha=a;ctx.setLineDash([]);ctx.textBaseline='middle';ctx.textAlign='left';ctx.lineJoin='round';ctx.lineWidth=3.6;ctx.strokeStyle=PAPER;
+  let x=cx-w/2;for(const p of ps){ctx.font=FNT(p.z,it);ctx.strokeText(p.t,x,cy+p.dy);x+=p.w}
+  ctx.fillStyle=col;x=cx-w/2;for(const p of ps){ctx.font=FNT(p.z,it);ctx.fillText(p.t,x,cy+p.dy);x+=p.w}}
+ const twidth=(v,sz,it)=>{let w=0;for(const p of parts(v,sz)){ctx.font=FNT(p.z,it);w+=ctx.measureText(p.t).width}return w};
+ function partial(ps,u){if(u>=1)return ps;let L=0;const cum=[0];for(let i=1;i<ps.length;i++){L+=l3(s3(ps[i],ps[i-1]));cum.push(L)}
+  const g=L*u,out=[ps[0]];for(let i=1;i<ps.length;i++){if(cum[i]<=g)out.push(ps[i]);else{out.push(lp(ps[i-1],ps[i],(g-cum[i-1])/((cum[i]-cum[i-1])||1)));break}}return out}
+ const wpts=it=>{let ps=it.mv?it.ps.map(p=>a3(p,it.mv.off)):it.ps;if(it.closed)ps=[...ps,ps[0]];return it.u<1?partial(ps,it.u):ps};
+ function path(c,ps,close){c.beginPath();c.moveTo(ps[0].x,ps[0].y);for(let i=1;i<ps.length;i++)c.lineTo(ps[i].x,ps[i].y);if(close)c.closePath()}
+ function stroke(ps,col,lw,a,dash){if(ps.length<2||a<=0)return;ctx.globalAlpha=a;ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash(dash||[]);path(ctx,ps);ctx.stroke()}
+ function arrow(a,b,col,al,sz=10){const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);if(L<1.5)return;const ux=dx/L,uy=dy/L;
+  ctx.globalAlpha=al;ctx.fillStyle=col;ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(b.x,b.y);
+  ctx.lineTo(b.x-ux*sz-uy*sz*.36,b.y-uy*sz+ux*sz*.36);ctx.lineTo(b.x-ux*sz+uy*sz*.36,b.y-uy*sz-ux*sz*.36);ctx.closePath();ctx.fill()}
+ const sty=it=>{const cls=it.k.split(' '),c0=cls[0];let lw=LW[c0]||1;if(cls.includes('f'))lw=1.1;if(cls.includes('m'))lw=1.5;
+  return {col:it.u<1?HL:(CO[c0]||CO.gr),lw:it.u<1?Math.max(lw,2.2):lw,dash:cls.includes('dd')?[12,4,2,4]:cls.includes('dt')?[1.2,4.2]:null,cls}};
+ function drawPlane(it,front){const ps=it.ps.map(pj),a=it.al*(front?.42:1),z=it.pl==='z';
+  ctx.setLineDash([]);ctx.globalAlpha=a*(front?.55:.92);ctx.fillStyle=z?'#edf3f3':'#f6f2ea';path(ctx,ps,1);ctx.fill();
+  ctx.globalAlpha=a*.6;ctx.strokeStyle=z?'#d4e0e1':'#e6ddcd';ctx.lineWidth=.7;ctx.beginPath();
+  const seg=(p,q)=>{const A=pj(p),B=pj(q);ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y)};
+  for(let x=Math.ceil(PL.X0);x<=PL.X1;x++)z?seg({x,y:0,z:0},{x,y:PL.Y1,z:0}):seg({x,y:0,z:0},{x,y:0,z:PL.Z1});
+  for(let v=1;v<=(z?PL.Y1:PL.Z1);v++)z?seg({x:PL.X0,y:v,z:0},{x:PL.X1,y:v,z:0}):seg({x:PL.X0,y:0,z:v},{x:PL.X1,y:0,z:v});
+  ctx.stroke();ctx.globalAlpha=a;ctx.strokeStyle='#b3c2c5';ctx.lineWidth=1;path(ctx,ps,1);ctx.stroke()}
+ function drawSolid(S,a){const off=S.mv?S.mv.off:Z3,fc=FC[S.c]||FC.k1;
+  ox.setTransform(DPR,0,0,DPR,0,0);ox.clearRect(0,0,W,H);ox.lineJoin='round';
+  for(const f of S.fs){if(d3(f.n,E)<=1e-6)continue;const col=mixc(fc[0],fc[1],cl(.12+.88*Math.max(0,d3(f.n,LT))));
+   ox.fillStyle=col;ox.strokeStyle=col;ox.lineWidth=.9;path(ox,f.ps.map(p=>pj(a3(p,off))),1);ox.fill();ox.stroke()}
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=cl(a*S.al*AMUL,0,.94);ctx.drawImage(oc,0,0);ctx.restore()}
+ function drawFace(it){const ps=(it.mv?it.ps.map(p=>a3(p,it.mv.off)):it.ps).map(pj),col=it.u<1?HL:(CO[it.c||'kn']);
+  ctx.setLineDash([]);ctx.globalAlpha=it.al*(it.op??.12)*(it.u<1?1.5:1);ctx.fillStyle=col;path(ctx,ps,1);ctx.fill();
+  ctx.globalAlpha=it.al*.5;ctx.strokeStyle=col;ctx.lineWidth=.9;ctx.stroke()}
+ function drawProj(){const P1=p=>({x:p.x,y:p.y,z:0}),P2=p=>({x:p.x,y:0,z:p.z});
+  for(const it of ALL){if(!(it.al>0))continue;
+   if((it.t==='L'||it.t==='P')&&(it.pr||it.po)){const ps=wpts(it);if(ps.length<2)continue;
+    if(it.po)stroke(ps.map(pj),CO[it.k.split(' ')[0]]||CO.gr,1.1,.8*it.al);
+    else{stroke(ps.map(P1).map(pj),CO.p1,1.1,.8*it.al);stroke(ps.map(P2).map(pj),CO.p2,1.1,.8*it.al)}}
+   else if(it.t==='D'&&it.pr){const P=it.mv?a3(it.p,it.mv.off):it.p,A=pj(P),B=pj(P1(P)),C=pj(P2(P)),X=pj({x:P.x,y:0,z:0});
+    stroke([A,B],'#9aa7aa',.8,.7*it.al,[1.2,3.5]);stroke([A,C],'#9aa7aa',.8,.7*it.al,[1.2,3.5]);
+    stroke([B,X],'#b8c3c5',.8,.6*it.al,[1.2,3.5]);stroke([C,X],'#b8c3c5',.8,.6*it.al,[1.2,3.5]);
+    for(const [q,c] of [[B,CO.p1],[C,CO.p2]]){ctx.globalAlpha=.9*it.al;ctx.setLineDash([]);ctx.beginPath();ctx.arc(q.x,q.y,2,0,TAU);ctx.fillStyle=c;ctx.fill()}}}}
+ function draw(){
+  const t=time,B=basis(cam.th,cam.ph);E=B.E;RR=B.R;UU=B.U;frameAt(t);K=K0*cam.zoom;
+  LT=u3(a3(a3(m3(RR,-.45),m3(UU,.8)),m3(E,.55)));
+  for(const it of ALL){it.u=t<it.t0?0:cl((t-it.t0)/(it.t1-it.t0));let a=(it.t==='T'||it.t==='F'||it.t==='S')?it.u:1;
+   if(it.rest!=null&&t>it.tf)a*=1+(it.rest-1)*cl((t-it.tf)/.6);
+   if(it.tof!=null&&t>it.tof)a*=1-cl((t-it.tof)/.6);
+   it.al=it.u>0?a:0}
+  for(const m of MOV)m.off=Z3;AMUL=1;
+  for(const it of ALL){if(it.t==='M'&&it.u>0)it.mv.off=a3(it.mv.off,m3(it.d,ease(it.u)));if(it.t==='A'&&it.u>0)AMUL=1+(it.to-1)*ease(it.u)}
+  OCC=[];const sols=[];for(const it of ALL)if(it.t==='S'&&it.al>0){sols.push(it);if(it.u>.25&&it.al>.25)OCC.push(it.s)}
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=1;ctx.setLineDash([]);ctx.fillStyle=PAPER;ctx.fillRect(0,0,W,H);ctx.lineCap='round';ctx.lineJoin='round';
+  const planes=ALL.filter(it=>it.pl&&it.al>0),back=pl=>pl.pl==='z'?E.z>=0:E.y>=0;
+  for(const pl of planes)if(back(pl))drawPlane(pl,false);
+  if(prj)drawProj();
+  const sd=it=>{const S=it.s,c=S.mv?a3(S.cen,S.mv.off):S.cen;return dep(c)};
+  sols.sort((a,b)=>sd(a)-sd(b));for(const it of sols)drawSolid(it.s,it.al);
+  const fd=it=>{let c=Z3;for(const p of it.ps)c=a3(c,p);return dep(m3(c,1/it.ps.length))};
+  ALL.filter(it=>it.t==='F'&&!it.pl&&it.al>0).sort((a,b)=>fd(a)-fd(b)).forEach(drawFace);
+  for(const pl of planes)if(!back(pl))drawPlane(pl,true);
+  /* vijat: së pari pjesët e padukshme, pastaj të dukshmet */
+  const segs=[],arrs=[];
+  for(const it of ALL){if(!((it.t==='L'||it.t==='P')&&it.al>0&&!it.po))continue;const ps=wpts(it);if(ps.length<2)continue;const st=sty(it);
+   for(const r of visRuns(ps,it.vis===false,it.fine))segs.push({pts:r.pts,h:r.h,col:st.col,lw:st.lw,a:it.al,dash:st.dash});
+   if(it.arr){const n=ps.length;arrs.push([pj(ps[n-2]),pj(ps[n-1]),st.col,it.al]);if(it.arr===2&&it.u>=1)arrs.push([pj(ps[1]),pj(ps[0]),st.col,it.al])}}
+  for(const it of sols){const S=it.s;if(S.k!=='sw')continue;const off=S.mv?S.mv.off:Z3,a=E.x-E.z*S.dc.x,b=E.y-E.z*S.dc.y,rho=Math.hypot(a,b),c=E.z*S.dR;
+   if(rho<1e-9||Math.abs(c)>rho)continue;const al=Math.atan2(b,a),be=Math.acos(c/rho);
+   for(const ph of [al+be,al-be])for(const r of visRuns([a3(S.at(ph,0),off),a3(S.at(ph,S.z1),off)],false,false,S))
+    segs.push({pts:r.pts,h:r.h,col:CO[S.c],lw:LW[S.c]||2,a:it.al})}
+  for(const s of segs)if(s.h)stroke(s.pts,s.col,Math.max(.9,s.lw*.68),s.a*.62,[5,4]);
+  for(const s of segs)if(!s.h)stroke(s.pts,s.col,s.lw,s.a,s.dash);
+  for(const a of arrs)arrow(...a);
+  /* pikat */
+  const DOTS=[];
+  for(const it of ALL){if(!(it.t==='D'&&it.al>0))continue;const P=it.mv?a3(it.p,it.mv.off):it.p,q=pj(P),h=it.vis!==false&&OCC.length&&hidW(P,OCC);
+   const c0=it.k.split(' ')[0],col=it.u<1?HL:(CO[c0]||'#2b4149'),r=(it.r||3.2)*(it.u<1?.5+.5*it.u:1),fill=c0==='kb';
+   ctx.globalAlpha=it.al*(h?.45:1);ctx.setLineDash([]);ctx.beginPath();ctx.arc(q.x,q.y,r,0,TAU);ctx.fillStyle=fill?col:PAPER;ctx.fill();
+   ctx.lineWidth=fill?1.1:1.4;ctx.strokeStyle=fill?PAPER:col;ctx.stroke();DOTS.push({x:q.x,y:q.y,r})}
+  /* etiketat: vendosje pa mbivendosje */
+  const LB=[];
+  for(const it of ALL){if(!(it.t==='T'&&it.al>0))continue;const P=it.mv?a3(it.p,it.mv.off):it.p,q=pj(P),h=it.vis!==false&&OCC.length&&hidW(P,OCC);
+   const cls=it.k.split(' '),c0=cls[0],sz=cls.includes('xs')?10.5:cls.includes('s')?12:cls.includes('big')?17:13.5,itl=cls.includes('it');
+   LB.push({it,x:q.x,y:q.y,w:twidth(it.v,sz,itl)+3,h:sz*1.12,sz,itl,col:it.u<1?HL:(CO[c0]||'#22393f'),a:it.al*(h?.62:1),pri:it.pri??(cls.includes('xs')?0:1)})}
+  place(LB,DOTS);
+  for(const l of LB)if(l.show)rtext(l.it.v,l.cx,l.cy,l.sz,l.itl,l.col,l.a);
+  ctx.globalAlpha=1}
+ function place(LB,DOTS){const placed=[],obst=DOTS.map(d=>({x0:d.x-d.r-1.5,x1:d.x+d.r+1.5,y0:d.y-d.r-1.5,y1:d.y+d.r+1.5}));
+  const ov=(a,b)=>Math.max(0,Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0))*Math.max(0,Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0));
+  LB.sort((a,b)=>b.pri-a.pri);
+  for(const l of LB){const it=l.it,pd=it.dx==null?-Math.PI/4:Math.atan2(it.dy,it.dx);let best=null;
+   for(let k=0;k<16;k++){const an=k/16*TAU,dx=Math.cos(an),dy=Math.sin(an);
+    for(const r of [4,10]){const ex=Math.abs(dx)*l.w/2+Math.abs(dy)*l.h/2,cx=l.x+dx*(r+ex),cy=l.y+dy*(r+ex),key=k*2+(r>4);
+     const b={x0:cx-l.w/2,x1:cx+l.w/2,y0:cy-l.h/2,y1:cy+l.h/2};let da=Math.abs(an-pd)%TAU;if(da>Math.PI)da=TAU-da;
+     let c=da*3+r*.35+(it._lk===key?0:2);for(const o of placed)c+=ov(b,o)*.7;for(const o of obst)c+=ov(b,o)*.35;
+     if(b.x0<2||b.y0<2||b.x1>W-2||b.y1>H-2)c+=300;if(!best||c<best.c)best={c,b,cx,cy,key}}}
+   l.cx=best.cx;l.cy=best.cy;it._lk=best.key;l.show=l.pri>=1||best.c<34;if(l.show)placed.push(best.b)}}
+
+ /* ——— nisja: kornizat, kohët, ndërfaqja ——— */
+ function nis(o={}){
+  CAP=o.cap||[];if(o.th!=null)DEF.th=cam.th=o.th;if(o.ph!=null)DEF.ph=cam.ph=o.ph;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)orbit=false;
+  const its=[];for(const h of HP)if(h)its.push(...h.it);
+  for(const it of its)if(it.t==='M')it.mv.tot=a3(it.mv.tot,it.d);
+  const ptsOf=it=>{const o=[],push=(p,mv)=>{o.push(p);if(mv)o.push(a3(p,mv.tot))};
+   if(it.ps)for(const p of it.ps)push(p,it.mv);else if(it.p&&it.t!=='T')push(it.p,it.mv);else if(it.t==='S')for(const p of it.s.pts)push(p,it.s.mv);return o};
+  const pts=its.flatMap(ptsOf);
+  const bb={x0:1e9,x1:-1e9,y0:1e9,y1:-1e9,z0:1e9,z1:-1e9};for(const p of pts){bb.x0=Math.min(bb.x0,p.x);bb.x1=Math.max(bb.x1,p.x);bb.y0=Math.min(bb.y0,p.y);bb.y1=Math.max(bb.y1,p.y);bb.z0=Math.min(bb.z0,p.z);bb.z1=Math.max(bb.z1,p.z)}
+  /* pikat për kuadrimin e çdo hapi: gjithçka nga hapat ≤ i */
+  FIT=[];let acc=[];
+  for(let i=0;i<steps.length;i++){const h=HP[i];if(h)for(const it of h.it)if(!it.po)acc=acc.concat(ptsOf(it));
+   FIT.push(acc.length>1500?acc.filter((_,j)=>j%Math.ceil(acc.length/1500)===0):acc)}
+  {const first=FIT.find(a=>a.length)||pts;for(let i=0;i<FIT.length;i++)if(!FIT[i].length)FIT[i]=first}
+  /* korniza: π₁ (z = 0), π₂ (y = 0), boshtet x, y, z — hapi i parë */
+  const X0=Math.floor(Math.min(0,bb.x0))-1,X1=Math.ceil(bb.x1)+1,Y1=Math.ceil(Math.max(2,bb.y1))+1,Z1=Math.ceil(Math.max(2,bb.z1))+1;PL={X0,X1,Y1,Z1};
+  const O3=Z3,q=hap(0),h0=HP[0],n0=h0.it.length;
+  q.F([{x:X0,y:0,z:0},{x:X1,y:0,z:0},{x:X1,y:Y1,z:0},{x:X0,y:Y1,z:0}],{pl:'z',w:.8});
+  q.F([{x:X0,y:0,z:0},{x:X1,y:0,z:0},{x:X1,y:0,z:Z1},{x:X0,y:0,z:Z1}],{pl:'y',w:.8,par:1});
+  q.L({x:X0,y:0,z:0},{x:X1+.9,y:0,z:0},'ax',{arr:1,w:1.4});
+  q.L(O3,{x:0,y:Y1+.9,z:0},'ax',{arr:1,w:.8});q.L(O3,{x:0,y:0,z:Z1+.9},'ax',{arr:1,w:.8,par:1});
+  q.D(O3,'ax',{r:4});if(o.O)q.T(O3,o.O,'ax',{dx:-1,dy:1});
+  q.T({x:X1+.9,y:0,z:0},'x','ax',{dx:1,dy:.6,vis:false});q.T({x:0,y:Y1+.9,z:0},'y','ax',{dx:-1,dy:.4,vis:false});q.T({x:0,y:0,z:Z1+.9},'z','ax',{dx:1,dy:-.4,vis:false});
+  q.T({x:X1-.8,y:Y1-.7,z:0},'π_1','dm it big',{dx:0,dy:0,vis:false});q.T({x:X1-.8,y:0,z:Z1-.7},'π_2','dm it big',{dx:0,dy:0,vis:false});
+  h0.it.unshift(...h0.it.splice(n0));for(const it of h0.it.slice(0,h0.it.length-n0))it.ph=-1;
+  /* kohët: artikujt e hapit shpërndahen në kohëzgjatjen e hapit 2-D */
+  const wt=it=>{if(it.w!=null)return it.w;if(it.t==='L'||it.t==='P'){let L=0;const ps=it.closed?[...it.ps,it.ps[0]]:it.ps;for(let i=1;i<ps.length;i++)L+=l3(s3(ps[i],ps[i-1]));return cl(L/9,.25,1.6)}
+   return {F:.6,D:.12,T:.14,S:1,M:2.4,A:1.2}[it.t]??.2};
+  for(let i=0;i<HP.length;i++){const h=HP[i],s=steps[i];if(!h||!s)continue;let tt=0,ps=0;
+   for(const it of h.it){const d=wt(it),st=it.par?ps:tt;it._s=st;it._d=d;ps=st;tt=Math.max(tt,st+d)}
+   const D=Math.max(.4,s.end-.5-s.start),k=D/(tt||1),pe={};let lph=-1e9;
+   for(const it of h.it){it.t0=s.start+it._s*k;it.t1=it.t0+Math.max(.06,it._d*k);pe[it.ph]=Math.max(pe[it.ph]??-1e9,it.t1);lph=Math.max(lph,it.ph)}
+   for(const it of h.it){it.tf=it.ph===lph?s.end:pe[it.ph]+.3;if(it.off!=null&&steps[it.off])it.tof=steps[it.off].start;ALL.push(it)}}
+  /* ndërfaqja */
+  cv=document.getElementById('c3');box=document.getElementById('v3');ctx=cv.getContext('2d');oc=document.createElement('canvas');ox=oc.getContext('2d');
+  const resize=()=>{const r=box.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);DPR=Math.min(2,window.devicePixelRatio||1);
+   cv.width=oc.width=Math.round(W*DPR);cv.height=oc.height=Math.round(H*DPR);fit();const hn=document.getElementById('v3hint');if(hn)hn.style.display=W<640?'none':'';need=true};
+  new ResizeObserver(resize).observe(box);resize();
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);PTR.set(e.pointerId,{x:e.clientX,y:e.clientY});drag=true;cam.tw=null});
+  cv.addEventListener('pointermove',e=>{const p=PTR.get(e.pointerId);if(!p)return;
+   if(PTR.size===2){const [a,b]=[...PTR.values()],d0=Math.hypot(a.x-b.x,a.y-b.y);p.x=e.clientX;p.y=e.clientY;const d1=Math.hypot(a.x-b.x,a.y-b.y);
+    if(d0>1)cam.zoom=cl(cam.zoom*d1/d0,.4,5);need=true;return}
+   const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;cam.th-=dx*.008;cam.ph=cl(cam.ph+dy*.008,-.25,Math.PI/2);need=true});
+  const up=e=>{PTR.delete(e.pointerId);if(!PTR.size){drag=null;idle=performance.now()+2500}};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{e.preventDefault();cam.zoom=cl(cam.zoom*Math.exp(-e.deltaY*.0015),.4,5);need=true},{passive:false});
+  cv.addEventListener('dblclick',()=>view('iso'));
+  document.getElementById('orb').onclick=()=>setOrbit(!orbit);setOrbit(orbit);
+  for(const b of box.querySelectorAll('[data-v]'))b.onclick=()=>view(b.dataset.v);
+  const pb=document.getElementById('prj');pb.onclick=()=>{prj=!prj;pb.setAttribute('aria-pressed',prj);need=true};
+  /* ndarësi ndërmjet pamjeve 2-D dhe 3-D */
+  const duo=document.getElementById('duo'),gut=document.getElementById('gut');let gd=false;
+  const setF=f=>{f=cl(f,.22,.8);duo.style.setProperty('--a',f+'fr');duo.style.setProperty('--b',(1-f)+'fr');gut.setAttribute('aria-valuenow',Math.round(f*100))};
+  gut.addEventListener('pointerdown',e=>{gut.setPointerCapture(e.pointerId);gd=true});
+  gut.addEventListener('pointermove',e=>{if(!gd)return;const r=duo.getBoundingClientRect();setF((e.clientX-r.left)/r.width)});
+  gut.addEventListener('pointerup',()=>gd=false);gut.addEventListener('pointercancel',()=>gd=false);
+  gut.addEventListener('dblclick',()=>{duo.style.removeProperty('--a');duo.style.removeProperty('--b');gut.setAttribute('aria-valuenow',50)});
+  gut.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();e.stopPropagation();
+   const r=duo.getBoundingClientRect(),c=document.querySelector('#duo>svg').getBoundingClientRect();setF((c.width+(e.key==='ArrowLeft'?-40:40))/r.width)});
+  /* lidhja me motorin 2-D: render() vetëm mbështillet */
+  const base=render;render=function(){base();need=true;const c=document.getElementById('v3cap'),i=Math.min(cur,steps.length-1),s=`${i+1}/${steps.length} · ${CAP[i]||''}`;if(c&&c.textContent!==s)c.textContent=s};
+  const loop=ts=>{const dt=Math.min(.05,(ts-(lastTs||ts))/1000);lastTs=ts;let mv=false;
+   if(cam.tw){const tw=cam.tw,u=cl((performance.now()-tw.t0)/tw.d),e=ease(u);cam.th=tw.a.th+(tw.b.th-tw.a.th)*e;cam.ph=tw.a.ph+(tw.b.ph-tw.a.ph)*e;cam.zoom=tw.a.zoom+(tw.b.zoom-tw.a.zoom)*e;if(u>=1)cam.tw=null;mv=true}
+   else if(orbit&&!drag&&performance.now()>idle){cam.th+=dt*.16;mv=true}
+   if(mv||need){need=false;draw()}requestAnimationFrame(loop)};
+  requestAnimationFrame(loop);
+  return {ALL,cam,draw:()=>draw()}}
+ return {hap,poli,sweep,hull,patch,rreth,mover,nis,_cam:cam,_draw:()=>draw(),_ALL:ALL}})();
+/* ——— MOTORI (nuk ndryshohet) ——— */
+function install(){
+ $('art').replaceChildren();dur=0;
+ for(const s of steps){
+  s.g=el('g',{},$('art'));s.start=dur;let tt=0;
+  for(const it of s.items){
+   if(it.k==='p'){it.n=el('path',{d:it.d,class:it.cls},s.g);it.len=it.n.getTotalLength();it.dur=clamp(it.len/it.rate,.12,2.4);
+    it.n.style.strokeDasharray=it.len+' '+it.len;it.n.style.strokeDashoffset=it.len;if(it.fill)it.n.style.fillOpacity=0}
+   else{const a={x:f(it.x,1),y:f(it.y,1),class:it.cls};if(it.anchor)a['text-anchor']=it.anchor;
+    if(it.rot)a.transform=`rotate(${it.rot} ${f(it.x,1)} ${f(it.y,1)})`;
+    it.n=el('text',a,s.g);rich(it.n,it.v);it.dur=clamp(it.v.replace(/[_^]/g,'').length*.03,.2,1)}
+   it.start=s.start+tt;tt+=it.dur+.05;
+  }
+  s.end=s.start+tt+.5;dur=s.end;
+ }
+ for(const s of steps)for(const it of s.items)if(it.k==='t'&&it.after){
+  const o=it.after,w=o.n.getComputedTextLength();
+  it.x=(o.anchor==='end'?o.x:o.x+w)+1;it.n.setAttribute('x',f(it.x,1));
+ }
+}
+function render(){
+ for(const s of steps){
+  const on=time>=s.start;s.g.style.display=on?'':'none';if(!on)continue;
+  for(const it of s.items){
+   const vis=time>=it.start;it.n.style.display=vis?'':'none';it.n.classList.remove('on');if(!vis)continue;
+   const p=clamp((time-it.start)/it.dur);
+   if(it.k==='p'){it.n.style.strokeDashoffset=Math.max(0,it.len*(1-p));if(it.fill)it.n.style.fillOpacity=p>.99?1:0}
+   else it.n.style.opacity=p;
+   if(p<1)it.n.classList.add('on');
+  }
+ }
+ $('tl').value=Math.round(time/dur*1000);
+ $('play').textContent=playing?'Ⅱ Ndalo':time>=dur-.001?'↻ Riluaj':'▶ Luaj';
+ $('prev').disabled=cur===0;$('next').disabled=cur===steps.length-1;
+}
+const at=t=>{for(let i=0;i<steps.length;i++)if(t<steps[i].end-1e-6)return i;return steps.length-1};
+const go=i=>{playing=false;cur=clamp(i,0,steps.length-1);time=steps[cur].end;render()};
+$('restart').onclick=()=>{cur=0;time=0;playing=false;render()};
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('end').onclick=()=>go(steps.length-1);
+$('play').onclick=()=>{if(playing)playing=false;else if(time>=dur-.001){cur=0;time=0;playing=true}else playing=true;render()};
+$('speed').onchange=e=>speed=+e.target.value;
+$('tl').oninput=e=>{playing=false;time=+e.target.value/1000*dur;cur=at(time);render()};
+addEventListener('keydown',e=>{if(e.target.closest('input,select,button'))return;if(e.code==='Space'){e.preventDefault();$('play').click()}else if(e.key==='ArrowLeft')go(cur-1);else if(e.key==='ArrowRight')go(cur+1)});
+function tick(ts){const dt=Math.min(.08,(ts-(last||ts))/1000);last=ts;
+ if(playing){time=Math.min(dur,time+dt*speed);cur=at(time);if(time>=dur-1e-5)playing=false;render()}
+ requestAnimationFrame(tick)}
+build();time=0;render();requestAnimationFrame(tick);
+</script>
+</body>
+</html>
