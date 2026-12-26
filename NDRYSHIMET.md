@@ -1,5 +1,59 @@
 # Përmbledhja e ndryshimeve dhe e përmirësimeve
 
+## Versioni 2.7 – versioni i ri i animacionit VI.4 (26 dhjetor 2026)
+
+- **VI.4** (`animacione/GD-VI-04.html`) u zëvendësua me versionin e ri të dërguar. Trupi, masat dhe 17 hapat janë të
+  njëjtë; faqet e pjerrëta kanë tani ngjyrat e veta në pamje dhe në trup, kurse te hapat 13–15 pllaka, muri dhe brinja
+  ndërtohen si trupa të mbyllur.
+- Kartela, miniatura, numri dhe adresa e detyrës nuk ndryshuan; pjesa tjetër e webfaqes nuk u prek.
+
+---
+
+## Versioni 2.6 – Vizatimi Teknik: detyrat III.23–III.42 (25 dhjetor 2026)
+
+- **Njëzet detyra të reja**, `animacione/GI-III-23.html` … `GI-III-42.html`, menjëherë pas III.22 në grupin Vizatimi
+  Teknik. Kartelat janë njësoj si të tjerat (miniatura dhe numri i detyrës); klikimi hap animacionin.
+- **Miniaturat** `libri/GI/fig/iii-23.png` … `iii-42.png` janë figurat e dërguara (`thumbnails-iii-23-42.zip`), pa asnjë
+  ndryshim.
+- **Navigimi.** Te shumica e fajllave të dërguar mungonte butoni «Në vijim»; `tools/navigimi.py` i vendosi butonat te të
+  njëzet animacionet dhe te GI-III-22 shtoi «Në vijim: III.23 →».
+- **III.32:** numri i vizatimit në tabelë ishte A3.31, si te detyra III.31; u korrigjua në A3.32. Përveç kësaj dhe
+  rreshtit `<nav>`, animacionet janë njësoj si fajllat e dërguar.
+- **Gjithsej 79 animacione:** 42 te Vizatimi Teknik dhe 37 te Gjeometria Deskriptive. Kartelat dhe animacionet e
+  mëparshme, stili dhe kodi i webfaqes nuk ndryshuan.
+
+---
+
+## Versioni 2.5 – VI.1–VI.10, VII.1–VII.11 dhe Gjeometria Deskriptive vetëm me numra (25 dhjetor 2026)
+
+- **Aksonometria e pjerrët, VI.1 … VI.10.** Kartela e vetme «VI» u zëvendësua me dhjetë detyra:
+  `animacione/GD-VI-01.html` … `GD-VI-10.html`, me miniaturat `libri/GD/thumb/aksonometria-01-thumb.jpg` …
+  `aksonometria-10-thumb.jpg`. Numri i detyrës është numri i fajllit të dërguar (`1. Kubi.html` → VI.1,
+  `2.html` → VI.2 …).
+- **Animacioni i vjetër GD-VI-01 u fshi**, bashkë me miniaturën `libri/GD/thumb/vi-01.jpg`. Versioni i tij i ri
+  (`3.html`) është detyra VI.3, `animacione/GD-VI-03.html`. Adresa `animacione/GD-VI-01.html` hap tani kubin (VI.1).
+- **Navigimi në animacionet e reja.** Fajllat e dërguar nuk e kishin shiritin e navigimit; u shtuan stili
+  `<style id="nav-css">` dhe elementi `<nav class="nav-anim">`. Nëntë prej tyre (të gjitha përveç GD-VI-03) janë
+  saktësisht sa ekrani, prandaj stili i tyre ka edhe disa rreshta që e zvogëlojnë vizatimin për lartësinë e shiritit;
+  pa ta, butonat «Prapa / Fillo / Tjetri» do të dilnin nën skajin e ekranit. Vizatimet, hapat, tekstet dhe ngjyrat
+  nuk u prekën.
+- **Zhvillimi i sipërfaqeve, VII.1 … VII.11.** «Hyrje» u bë VII.1 dhe «Detyra 1» … «Detyra 10» u bënë VII.2 … VII.11:
+  në kartela, në butonat «Paraprake / Në vijim» dhe në rreshtin mbi titull brenda animacioneve. Emrat e fajllave
+  `ZH-00` … `ZH-10` mbetën të pandryshuar.
+- **Miniaturat e reja të zhvillimit** zëvendësuan 11 figurat në `ligjeratat/java-08/fig/` (me të njëjtët emra).
+- **Vetëm numri i detyrës, I.1 … VII.11.** Nën figurat e grupit Gjeometria Deskriptive nuk shfaqen më emri dhe rreshti
+  informativ («Gjeometria Deskriptive · Ushtrimi V · 10 hapa»), si te Vizatimi Teknik. Vetëm numrin kanë edhe titulli i
+  dritares së shfletuesit dhe teksti që del mbi butonat «Paraprake / Në vijim». Titujt brenda animacioneve nuk u prekën.
+  Emrat e detyrave I.1 … V.3 dhe VII.1 … VII.11 ruhen në katalog; i fshehin cilësimet `"vetem_numri"` dhe `"pa_emra"`.
+- **Gjithsej 59 animacione:** 22 te Vizatimi Teknik dhe 37 te Gjeometria Deskriptive, me renditjen I.1 … V.3,
+  VI.1 … VI.10, VII.1 … VII.11.
+- `tools/navigimi.py` e njeh cilësimin `"pa_emra"`, kurse `tools/build.py` shfaq vetëm numrin edhe për një detyrë pa emër.
+  U përditësuan edhe `data/katalogu.json`, README dhe komentet te `tools/nxirr-hapat.py` e `tools/testo-shfletues.py`.
+- Te animacionet I.1 … V.3 ndryshuan vetëm titulli i dritares dhe rreshti `<nav>`; 22 animacionet e Vizatimit Teknik
+  nuk ndryshuan.
+
+---
+
 ## Versioni 2.4 – animacionet e përditësuara të Vizatimit Teknik (13 dhjetor 2026)
 
 - Animacionet `GI-III-01` … `GI-III-22` u zëvendësuan me versionet e reja (`Vizatimi_teknik.zip`). Ndryshimi në

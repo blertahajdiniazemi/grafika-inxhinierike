@@ -28,14 +28,18 @@ def esc(s):
 def id_i(d):
     return os.path.splitext(os.path.basename(d['animacioni']))[0]
 
-def navigimi(d, para, pas):
+def emertimi(d, pa_emra):
+    """Teksti që del mbi butonat: «III.4 – Trupi makinerik»; te grupi me "pa_emra": true (Gjeometria Deskriptive) vetëm «VII.2»."""
+    return d["numri"] if pa_emra or not d["emri"] else f'{d["numri"]} – {d["emri"]}'
+
+def navigimi(d, para, pas, pa_emra=False):
     s = f'<nav class="nav-anim" aria-label="Navigimi"><a class="kthehu" href="../index.html#{esc(id_i(d))}">← Kthehu te ballina</a>'
     fqinjet = ''
     if para:
-        fqinjet += (f'<a class="paraprak" href="{esc(os.path.basename(para["animacioni"]))}" title="Detyra paraprake: {esc(para["numri"])} – {esc(para["emri"])}">'
+        fqinjet += (f'<a class="paraprak" href="{esc(os.path.basename(para["animacioni"]))}" title="Detyra paraprake: {esc(emertimi(para, pa_emra))}">'
                     f'← Paraprake: {esc(para["numri"])}</a>')
     if pas:
-        fqinjet += (f'<a class="tjetri" href="{esc(os.path.basename(pas["animacioni"]))}" title="Detyra në vijim: {esc(pas["numri"])} – {esc(pas["emri"])}">'
+        fqinjet += (f'<a class="tjetri" href="{esc(os.path.basename(pas["animacioni"]))}" title="Detyra në vijim: {esc(emertimi(pas, pa_emra))}">'
                     f'Në vijim: {esc(pas["numri"])} →</a>')
     if fqinjet:   # «Paraprake» dhe «Në vijim» qëndrojnë bashkë, djathtas (edhe kur shiriti thyhet në telefon)
         s += f'<span class="fqinjet" style="margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px">{fqinjet}</span>'
@@ -49,7 +53,7 @@ def te_pritshme():
         for i, d in enumerate(grupi):
             para = grupi[i - 1] if i > 0 else None
             pas = grupi[i + 1] if i + 1 < len(grupi) else None
-            dalja[d['animacioni']] = navigimi(d, para, pas)
+            dalja[d['animacioni']] = navigimi(d, para, pas, k.get('pa_emra'))
     return dalja
 
 def main():

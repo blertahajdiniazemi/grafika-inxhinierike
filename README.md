@@ -1,23 +1,24 @@
 # Grafika Inxhinierike – platformë mësimore interaktive
 
-Webfaqe statike (HTML, CSS, JavaScript – pa backend) me **50 animacione hap pas hapi** për lëndën
+Webfaqe statike (HTML, CSS, JavaScript – pa backend) me **79 animacione hap pas hapi** për lëndën
 *Grafika Inxhinierike* (Universiteti i Prishtinës, Fakulteti i Inxhinierisë Mekanike). Publikohet me
 GitHub Pages.
 
 | Grupi në ballinë | Përmbajtja | Animacione |
 |---|---|---|
-| **Vizatimi Teknik** | Libri i parë i ushtrimeve (Grafika Inxhinierike), Ushtrimi III – detyrat III.1–III.22 | 22 (`GI-III-01` … `GI-III-22`) |
-| **Gjeometria Deskriptive** | Libri i dytë i ushtrimeve, Ushtrimet I–VI – detyrat I.1 … VI (17), pastaj ligjëratat e Javës VIII – Zhvillimi i sipërfaqeve: hyrja + detyrat 1–10 (11) | 28 (`GD-I-01` … `GD-VI-01`, `ZH-00` … `ZH-10`) |
+| **Vizatimi Teknik** | Libri i parë i ushtrimeve (Grafika Inxhinierike), Ushtrimi III – detyrat III.1–III.42 | 42 (`GI-III-01` … `GI-III-42`) |
+| **Gjeometria Deskriptive** | Ushtrimet I–V të librit të dytë – detyrat I.1 … V.3 (16); Ushtrimi VI, aksonometria e pjerrët – detyrat VI.1 … VI.10 (10); ligjëratat e Javës VIII, zhvillimi i sipërfaqeve – VII.1 … VII.11 (11) | 37 (`GD-I-01` … `GD-VI-10`, `ZH-00` … `ZH-10`) |
 
-Nën figurat e grupit Vizatimi Teknik shfaqet vetëm numri i detyrës (III.1 …); nën figurat e grupit Gjeometria
-Deskriptive numri, emri dhe rreshti informativ (p.sh. «Gjeometria Deskriptive · Ushtrimi II · 17 hapa»).
+Nën figurat e të dy grupeve shfaqet vetëm numri i detyrës (III.1 … te Vizatimi Teknik, I.1 … VII.11 te Gjeometria
+Deskriptive). Te Gjeometria Deskriptive kanë vetëm numrin edhe titulli i dritares së shfletuesit dhe teksti që del
+mbi butonat «Paraprake / Në vijim».
 
 **Si lëviz përdoruesi:** Ballina (`index.html`) → klikimi mbi figurë → animacioni
 (`animacione/<ID>.html`). Nuk ka faqe ndërmjetëse. Në krye të çdo animacioni janë tre butona:
 
 - **← Kthehu te ballina** – hap `index.html#<ID>`: ballina shfaqet te kartela e po asaj detyre, e theksuar;
 - **← Paraprake: …** dhe **Në vijim: … →** – animacioni i mëparshëm / i radhës brenda të njëjtit grup, sipas
-  renditjes në galeri (te Gjeometria Deskriptive pas detyrës VI vjen «Hyrje» e Javës VIII). Detyra e parë e grupit
+  renditjes në galeri (te Gjeometria Deskriptive pas detyrës VI.10 vjen VII.1). Detyra e parë e grupit
   nuk ka «Paraprake», e fundit nuk ka «Në vijim».
 
 Autorja e animacioneve dhe e webfaqes: **Blerta Hajdini Azemi**.
@@ -28,15 +29,15 @@ Autorja e animacioneve dhe e webfaqes: **Blerta Hajdini Azemi**.
 
 ```
 .
-├── index.html                      Ballina: galeria e 50 figurave (2 grupe), butonat e grupeve
-├── animacione/                     50 animacionet – fajlla HTML të vetëmjaftueshëm
-│   ├── GI-III-01.html … GI-III-22.html   libri i parë
-│   ├── GD-I-01.html … GD-VI-01.html      libri i dytë (GD = Gjeometria deskriptive)
-│   └── ZH-00.html … ZH-10.html           ligjëratat e Javës VIII (ZH = zhvillimi), në grupin Gjeometria Deskriptive
+├── index.html                      Ballina: galeria e 79 figurave (2 grupe), butonat e grupeve
+├── animacione/                     79 animacionet – fajlla HTML të vetëmjaftueshëm
+│   ├── GI-III-01.html … GI-III-42.html   libri i parë
+│   ├── GD-I-01.html … GD-VI-10.html      Ushtrimet I–VI (GD = Gjeometria deskriptive)
+│   └── ZH-00.html … ZH-10.html           ligjëratat e Javës VIII (ZH = zhvillimi), në galeri VII.1 … VII.11
 ├── libri/
-│   ├── GI/fig/iii-01.png … iii-22.png    figurat e librit të parë (miniaturat e galerisë)
+│   ├── GI/fig/iii-01.png … iii-42.png    figurat e librit të parë (miniaturat e galerisë)
 │   ├── GI/faqe-41.jpg, faqe-45.jpg       faqet e librit nga repozitori origjinal (ballina nuk i përdor)
-│   └── GD/thumb/                         miniaturat e librit të dytë (të pastruara nga të dhënat personale)
+│   └── GD/thumb/                         miniaturat e librit të dytë (të pastruara nga të dhënat personale) dhe të Ushtrimit VI
 ├── ligjeratat/java-08/fig/         miniaturat e animacioneve ZH (zh-00-thumb.jpg … zh-10-thumb.jpg)
 ├── grafika-inxhinierike/           ridrejtimet e adresave të vjetra: iii-01.html → animacione/GI-III-01.html …
 ├── assets/
@@ -93,7 +94,7 @@ python3 tools/testo-shfletues.py
 2. Regjistro dhe dërgo ndryshimet – `git add -A` regjistron edhe fajllat e fshirë:
    ```bash
    git add -A
-   git commit -m "Grafika Inxhinierike: galeria dhe 50 animacione me navigim të drejtpërdrejtë"
+   git commit -m "Grafika Inxhinierike: galeria dhe 79 animacione me navigim të drejtpërdrejtë"
    git push
    ```
 3. **Settings → Pages → Build and deployment → Source: *Deploy from a branch***, dega `main`, dosja `/ (root)`.
@@ -118,14 +119,17 @@ Adresat e vjetra `grafika-inxhinierike/iii-01.html` … `iii-22.html` ridrejtohe
    <nav class="nav-anim" aria-label="Navigimi"></nav>
    ```
    bashkë me stilin e tij `<style id="nav-css">…</style>` – kopjoji nga një animacion ekzistues me të njëjtin
-   motor (GI/ZH, GD I–IV, GD V ose GD VI).
+   motor (GI/ZH, GD I–IV, GD V ose GD VI). Te GD VI merre stilin nga `GD-VI-01.html`: ato faqe janë saktësisht sa
+   ekrani dhe rreshtat shtesë të stilit e zvogëlojnë vizatimin për lartësinë e shiritit. Pa ta, butonat e animacionit
+   dalin nën skajin e ekranit.
+   Te Gjeometria Deskriptive titulli i dritares (`<title>`) është vetëm numri i detyrës, p.sh. `<title>VI.2</title>`.
 2. **Miniatura** (~480 px e gjerë): `libri/GD/thumb/<emri>.jpg`, ose në dosjen `fig/` të javës për ligjëratat.
    Nga një faqe e skanuar/fotografuar:
    ```bash
    python3 tools/pastro-skanimet.py faqja.jpg --emrat ii-04 --dalja libri/GD/thumb
    ```
    Kontrolloje me sy: tabela me emrin/numrin e indeksit duhet të jetë hequr.
-3. **Numri i hapave** (shfaqet nën figurë, p.sh. «15 hapa»):
+3. **Numri i hapave** (ruhet në katalog; nën figurë del vetëm te një grup pa `"vetem_numri"`):
    ```bash
    python3 tools/nxirr-hapat.py animacione/GD-II-04.html
    ```
@@ -140,19 +144,23 @@ Adresat e vjetra `grafika-inxhinierike/iii-01.html` … `iii-22.html` ridrejtohe
      "hapa": 15
    }
    ```
+   Me `"emri": ""` nën figurë shfaqet vetëm numri i detyrës (si VI.1–VI.10).
    Ushtrim ose javë e re: shto te `njesite` e grupit një objekt `{"emri": "Ushtrimi I", "detyrat": [ … ]}`
-   (ose `"emri": "Java IX"`); emri i njësisë shfaqet në rreshtin informativ të kartelave.
+   (ose `"emri": "Java IX"`); emri i njësisë del nën figurë vetëm te një grup pa `"vetem_numri"`.
    Grupet e ballinës janë `kategorite` e katalogut – sot `vizatimi-teknik` dhe `gjeometria-deskriptive`:
    ```json
    {
      "id": "gjeometria-deskriptive",
      "emri": "Gjeometria Deskriptive",
+     "vetem_numri": true,
+     "pa_emra": true,
      "burimet": ["Detyrat seminarike nga Gjeometria deskriptive (…)", "Ligjëratat e lëndës (…)"],
      "njesite": [ … ]
    }
    ```
    `emri` është titulli i grupit dhe i butonit, `burimet` shfaqen në fund të ballinës, `"vetem_numri": true`
-   (si te Vizatimi Teknik) shfaq nën figurë vetëm numrin e detyrës. Një objekt i ri te `kategorite` = një grup
+   (sot te të dy grupet) shfaq nën figurë vetëm numrin e detyrës, `"pa_emra": true` (te Gjeometria Deskriptive) e heq
+   emrin edhe nga teksti që del mbi butonat «Paraprake / Në vijim». Një objekt i ri te `kategorite` = një grup
    i ri dhe një buton i ri.
 5. **Gjenero dhe kontrollo:**
    ```bash
@@ -165,7 +173,11 @@ Adresat e vjetra `grafika-inxhinierike/iii-01.html` … `iii-22.html` ridrejtohe
 p.sh. `GI-III-05.html`), pastaj `python3 tools/navigimi.py` dhe `python3 tools/kontrollo.py`. `navigimi.py`
 zëvendëson vetëm rreshtin `<nav class="nav-anim">…</nav>` me butonat e webfaqes (çfarëdo navigimi të ketë fajlli
 i ri) dhe nuk prek asgjë tjetër. Nëse ka ndryshuar numri i hapave, përditëso `hapa` në katalog
-(`tools/nxirr-hapat.py`) dhe ekzekuto `python3 tools/build.py`.
+(`tools/nxirr-hapat.py`) dhe ekzekuto `python3 tools/build.py`. Nëse versioni i ri nuk e ka fare elementin
+`<nav class="nav-anim">` (si fajllat e Ushtrimit VI), shto së pari atë dhe stilin e tij, si te hapi 1.
+
+**Ndryshimi i numrit të një detyre:** `numri` në katalog e ndryshon kartelën dhe butonat «Paraprake / Në vijim». Animacionet
+e shënojnë numrin edhe vetë, në titullin e faqes dhe në rreshtin mbi titull (p.sh. «VII.3 · Piramida katrore»); ndryshoje edhe aty.
 
 ---
 
@@ -182,7 +194,7 @@ i ri) dhe nuk prek asgjë tjetër. Nëse ka ndryshuar numri i hapave, përditës
 - **Kontrolli:**
   `python3 tools/build.py --check` (katalogu dhe skedarët), `python3 tools/navigimi.py --kontrollo` (butonat në
   animacione përputhen me katalogun), `python3 tools/kontrollo.py` (lidhjet, shkronjat e mëdha/vogla, `#id`-të),
-  `python3 tools/testo-shfletues.py` (shfletuesi: 50 kartela, filtrat, 50 animacione × 3 butona, ridrejtimet,
+  `python3 tools/testo-shfletues.py` (shfletuesi: 79 kartela, filtrat, 79 animacione × 3 butona, ridrejtimet,
   telefon/tablet/kompjuter).
 
 Varësi të jashtme gjatë ekzekutimit: vetëm fontet Barlow nga Google Fonts (pa internet zëvendësohen me fontet e

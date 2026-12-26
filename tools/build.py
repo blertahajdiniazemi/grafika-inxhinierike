@@ -76,9 +76,10 @@ def burimet():
 
 def kartela(d, kat, nj):
     """E tëra kartela është lidhje DIREKTE te animacioni origjinal; id-ja = ID e animacionit.
-    Kategoria me "vetem_numri": true (Vizatimi Teknik) shfaq nën figurë vetëm numrin e detyrës."""
+    Kategoria me "vetem_numri": true (sot të dy grupet) shfaq nën figurë vetëm numrin e detyrës;
+    po kështu çdo detyrë pa emër, me "emri": "" (VI.1–VI.10)."""
     teksti = f'<span class="numri">{esc(d["numri"])}</span>'
-    if not kat.get('vetem_numri'):
+    if d['emri'] and not kat.get('vetem_numri'):
         teksti += (f'<span class="emri">{esc(d["emri"])}</span>'
                    f'<span class="ku">{esc(kat["emri"])} · {esc(nj["emri"])} · {d["hapa"]} hapa</span>')
     return (f'<li id="{esc(id_i(d))}"><a href="{esc(d["animacioni"])}"><img class="mini" src="{esc(d["miniatura"])}" alt="" loading="lazy">'

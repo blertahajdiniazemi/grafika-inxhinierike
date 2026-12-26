@@ -1,5 +1,52 @@
 # Raporti i testimit
 
+## Versioni 2.7 – versioni i ri i animacionit VI.4 (26 dhjetor 2026)
+
+| Kontrolli | Rezultati |
+|---|---|
+| `animacione/GD-VI-04.html` kundrejt fajllit të dërguar | identik (SHA-256) |
+| VI.4 në shfletues | 17/17 hapa, deri te hapi i fundit me butonin «Tjetri»; 0 gabime JavaScript |
+| Butonat e VI.4 bashkë me shiritin e navigimit (1366 × 650, 1280 × 800, 820 × 1180, 390 × 844) | të dukshëm pa rrëshqitje në të katër madhësitë |
+| Pjesa tjetër e webfaqes kundrejt versionit 2.6 | e njëjtë, bajt për bajt (përveç NDRYSHIMET.md dhe këtij raporti) |
+| `tools/build.py --check`, `tools/navigimi.py --kontrollo`, `tools/kontrollo.py` | 79 detyra/materiale, 23 ridrejtime, 103 fajlla HTML, **0 gabime** |
+| Testi i plotë me shfletues, mbi ZIP-in e hapur në dosje të re | 79/79 kartela, 79/79 animacione × 3 butona, 23/23 ridrejtime |
+
+---
+
+## Versioni 2.6 – Vizatimi Teknik: detyrat III.23–III.42 (25 dhjetor 2026)
+
+| Kontrolli | Rezultati |
+|---|---|
+| 20 animacionet e reja kundrejt fajllave të dërguar | **20/20 identike**, përveç rreshtit `<nav class="nav-anim">` dhe numrit A3.32 te III.32 |
+| 20 miniaturat e reja | 20/20 identike (SHA-256) me figurat e dërguara; kuotat në miniaturë = kuotat në animacion |
+| Pjesa tjetër e webfaqes kundrejt versionit 2.5 | 59/59 kartelat e mëparshme të njëjta; nga animacionet ndryshoi vetëm `<nav>` te GI-III-22 |
+| Kartelat në rrjetë (1366, 1024, 820 dhe 390 px) | të 42 me të njëjtën madhësi, figurë dhe hapësirë; 4 / 4 / 3 / 2 kolona |
+| Ngarkimi i 20 animacioneve në Chromium, nga klikimi mbi kartelë | 0 gabime JavaScript; luajnë deri te hapi i fundit |
+| Numri i hapave (`tools/nxirr-hapat.py`) | 20/20 përputhet me katalogun (12–14 hapa) |
+| `tools/build.py --check`, `tools/navigimi.py --kontrollo`, `tools/kontrollo.py` | 79 detyra/materiale, 23 ridrejtime, 103 fajlla HTML, **0 gabime** |
+| Testi i plotë me shfletues, në nënadresën `/grafika-inxhinierike/` si në GitHub Pages | 79/79 kartela, 79/79 animacione × 3 butona, 23/23 ridrejtime, 2 / 3 / 4 kolona |
+| ZIP-i, i hapur në dosje të re | kontrollet dhe testi me shfletues: 0 gabime |
+
+---
+
+## Versioni 2.5 – VI.1–VI.10, VII.1–VII.11 dhe Gjeometria Deskriptive vetëm me numra (25 dhjetor 2026)
+
+| Kontrolli | Rezultati |
+|---|---|
+| 22 animacionet e Vizatimit Teknik kundrejt versionit 2.4 | **22/22** bajt për bajt të njëjta; edhe kartelat e tyre në ballinë |
+| 16 animacionet I.1–V.3 kundrejt versionit 2.4 | **16/16**: ndryshuan vetëm titulli i dritares dhe rreshti `<nav class="nav-anim">` |
+| 10 animacionet VI kundrejt fajllave të dërguar | **10/10 identikë**, përveç titullit të dritares, stilit `nav-css` dhe rreshtit `<nav>` |
+| 11 animacionet VII kundrejt versionit 2.4 | **11/11**: ndryshuan vetëm titulli i dritares, rreshti mbi titull dhe `<nav>` |
+| Kartelat, titujt e dritares dhe teksti mbi butona te I.1–VII.11 | **37/37** vetëm me numrin e detyrës |
+| Miniaturat e reja | 21/21 identike (SHA-256) me figurat e dërguara |
+| Numri i hapave (`tools/nxirr-hapat.py`) | 10/10 animacionet VI përputhen me katalogun (15–21 hapa) |
+| `tools/build.py --check`, `tools/navigimi.py --kontrollo`, `tools/kontrollo.py` | 59 detyra/materiale, 23 ridrejtime, 83 fajlla HTML, **0 gabime** |
+| Testi i plotë me shfletues | 59/59 kartela, 59/59 animacione × 3 butona, 23/23 ridrejtime, 2 / 3 / 4 kolona |
+| Butonat e animacioneve VI bashkë me shiritin e navigimit (1366 × 650, 1280 × 800, 820 × 1180, 390 × 844) | **10/10** të dukshëm pa rrëshqitje në të katër madhësitë |
+| ZIP-i, i hapur në dosje të re | kontrollet dhe testi me shfletues: 0 gabime |
+
+---
+
 ## Versioni 2.4 – animacionet e përditësuara të Vizatimit Teknik (13 dhjetor 2026)
 
 | Kontrolli | Rezultati |

@@ -11,7 +11,7 @@ Nuk ndryshon asnjë fajll. Për shumicën e motorëve kërkon Playwright
   - "fleta-a3"        (GI-III-*, ZH-*): kapitujt në <script id="anim-data">
   - "monge-2d-3d"     (GD-I … GD-IV):   window.__chapters
   - "nderhyrja-2d-3d" (GD-V-*):         lista cap:[…] e pamjes 3D
-  - "aksonometria"    (GD-VI-01):       segmentet #segs
+  - "aksonometria"    (GD-VI-*):        segmentet #segs
 """
 import asyncio, json, os, re, sys
 

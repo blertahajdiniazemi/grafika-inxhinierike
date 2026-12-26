@@ -172,6 +172,146 @@
        "miniatura": "libri/GI/fig/iii-22.png",
        "animacioni": "animacione/GI-III-22.html",
        "hapa": 14
+      },
+      {
+       "numri": "III.23",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-23.png",
+       "animacioni": "animacione/GI-III-23.html",
+       "hapa": 14
+      },
+      {
+       "numri": "III.24",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-24.png",
+       "animacioni": "animacione/GI-III-24.html",
+       "hapa": 12
+      },
+      {
+       "numri": "III.25",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-25.png",
+       "animacioni": "animacione/GI-III-25.html",
+       "hapa": 14
+      },
+      {
+       "numri": "III.26",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-26.png",
+       "animacioni": "animacione/GI-III-26.html",
+       "hapa": 12
+      },
+      {
+       "numri": "III.27",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-27.png",
+       "animacioni": "animacione/GI-III-27.html",
+       "hapa": 13
+      },
+      {
+       "numri": "III.28",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-28.png",
+       "animacioni": "animacione/GI-III-28.html",
+       "hapa": 13
+      },
+      {
+       "numri": "III.29",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-29.png",
+       "animacioni": "animacione/GI-III-29.html",
+       "hapa": 12
+      },
+      {
+       "numri": "III.30",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-30.png",
+       "animacioni": "animacione/GI-III-30.html",
+       "hapa": 12
+      },
+      {
+       "numri": "III.31",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-31.png",
+       "animacioni": "animacione/GI-III-31.html",
+       "hapa": 12
+      },
+      {
+       "numri": "III.32",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-32.png",
+       "animacioni": "animacione/GI-III-32.html",
+       "hapa": 13
+      },
+      {
+       "numri": "III.33",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-33.png",
+       "animacioni": "animacione/GI-III-33.html",
+       "hapa": 13
+      },
+      {
+       "numri": "III.34",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-34.png",
+       "animacioni": "animacione/GI-III-34.html",
+       "hapa": 14
+      },
+      {
+       "numri": "III.35",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-35.png",
+       "animacioni": "animacione/GI-III-35.html",
+       "hapa": 13
+      },
+      {
+       "numri": "III.36",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-36.png",
+       "animacioni": "animacione/GI-III-36.html",
+       "hapa": 13
+      },
+      {
+       "numri": "III.37",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-37.png",
+       "animacioni": "animacione/GI-III-37.html",
+       "hapa": 13
+      },
+      {
+       "numri": "III.38",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-38.png",
+       "animacioni": "animacione/GI-III-38.html",
+       "hapa": 13
+      },
+      {
+       "numri": "III.39",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-39.png",
+       "animacioni": "animacione/GI-III-39.html",
+       "hapa": 14
+      },
+      {
+       "numri": "III.40",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-40.png",
+       "animacioni": "animacione/GI-III-40.html",
+       "hapa": 13
+      },
+      {
+       "numri": "III.41",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-41.png",
+       "animacioni": "animacione/GI-III-41.html",
+       "hapa": 13
+      },
+      {
+       "numri": "III.42",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-42.png",
+       "animacioni": "animacione/GI-III-42.html",
+       "hapa": 13
       }
      ]
     }
@@ -180,6 +320,8 @@
   {
    "id": "gjeometria-deskriptive",
    "emri": "Gjeometria Deskriptive",
+   "vetem_numri": true,
+   "pa_emra": true,
    "burimet": [
     "Detyrat seminarike nga Gjeometria deskriptive (Universiteti i Prishtinës, Fakulteti i Inxhinierisë Mekanike; arsimtarët e lëndës: Prof. dr. Musli Bajraktari, Prof. Ass. Ilir Doçi; asistentët: Mr. sc. Shpetim Lajqi, MSc. Riad Ramadani; Prishtinë, dhjetor 2009)",
     "Ligjëratat e lëndës Grafika Inxhinierike / Gjeometria deskriptive (Universiteti i Prishtinës, Fakulteti i Inxhinierisë Mekanike)"
@@ -326,11 +468,74 @@
      "emri": "Ushtrimi VI",
      "detyrat": [
       {
-       "numri": "VI",
-       "emri": "Aksonometria e pjerrët e trupit",
-       "miniatura": "libri/GD/thumb/vi-01.jpg",
+       "numri": "VI.1",
+       "emri": "",
+       "miniatura": "libri/GD/thumb/aksonometria-01-thumb.jpg",
        "animacioni": "animacione/GD-VI-01.html",
+       "hapa": 15
+      },
+      {
+       "numri": "VI.2",
+       "emri": "",
+       "miniatura": "libri/GD/thumb/aksonometria-02-thumb.jpg",
+       "animacioni": "animacione/GD-VI-02.html",
+       "hapa": 17
+      },
+      {
+       "numri": "VI.3",
+       "emri": "",
+       "miniatura": "libri/GD/thumb/aksonometria-03-thumb.jpg",
+       "animacioni": "animacione/GD-VI-03.html",
        "hapa": 16
+      },
+      {
+       "numri": "VI.4",
+       "emri": "",
+       "miniatura": "libri/GD/thumb/aksonometria-04-thumb.jpg",
+       "animacioni": "animacione/GD-VI-04.html",
+       "hapa": 17
+      },
+      {
+       "numri": "VI.5",
+       "emri": "",
+       "miniatura": "libri/GD/thumb/aksonometria-05-thumb.jpg",
+       "animacioni": "animacione/GD-VI-05.html",
+       "hapa": 20
+      },
+      {
+       "numri": "VI.6",
+       "emri": "",
+       "miniatura": "libri/GD/thumb/aksonometria-06-thumb.jpg",
+       "animacioni": "animacione/GD-VI-06.html",
+       "hapa": 21
+      },
+      {
+       "numri": "VI.7",
+       "emri": "",
+       "miniatura": "libri/GD/thumb/aksonometria-07-thumb.jpg",
+       "animacioni": "animacione/GD-VI-07.html",
+       "hapa": 15
+      },
+      {
+       "numri": "VI.8",
+       "emri": "",
+       "miniatura": "libri/GD/thumb/aksonometria-08-thumb.jpg",
+       "animacioni": "animacione/GD-VI-08.html",
+       "hapa": 19
+      },
+      {
+       "numri": "VI.9",
+       "emri": "",
+       "miniatura": "libri/GD/thumb/aksonometria-09-thumb.jpg",
+       "animacioni": "animacione/GD-VI-09.html",
+       "hapa": 18
+      },
+      {
+       "numri": "VI.10",
+       "emri": "",
+       "miniatura": "libri/GD/thumb/aksonometria-10-thumb.jpg",
+       "animacioni": "animacione/GD-VI-10.html",
+       "hapa": 20
       }
      ]
     },
@@ -338,77 +543,77 @@
      "emri": "Java VIII",
      "detyrat": [
       {
-       "numri": "Hyrje",
+       "numri": "VII.1",
        "emri": "Zhvillimet themelore",
        "miniatura": "ligjeratat/java-08/fig/zh-00-thumb.jpg",
        "animacioni": "animacione/ZH-00.html",
        "hapa": 6
       },
       {
-       "numri": "Detyra 1",
+       "numri": "VII.2",
        "emri": "Prizma katrore",
        "miniatura": "ligjeratat/java-08/fig/zh-01-thumb.jpg",
        "animacioni": "animacione/ZH-01.html",
        "hapa": 17
       },
       {
-       "numri": "Detyra 2",
+       "numri": "VII.3",
        "emri": "Piramida katrore",
        "miniatura": "ligjeratat/java-08/fig/zh-02-thumb.jpg",
        "animacioni": "animacione/ZH-02.html",
        "hapa": 18
       },
       {
-       "numri": "Detyra 3",
+       "numri": "VII.4",
        "emri": "Prizma pesëkëndëshe",
        "miniatura": "ligjeratat/java-08/fig/zh-03-thumb.jpg",
        "animacioni": "animacione/ZH-03.html",
        "hapa": 18
       },
       {
-       "numri": "Detyra 4",
+       "numri": "VII.5",
        "emri": "Cilindri",
        "miniatura": "ligjeratat/java-08/fig/zh-04-thumb.jpg",
        "animacioni": "animacione/ZH-04.html",
        "hapa": 16
       },
       {
-       "numri": "Detyra 5",
+       "numri": "VII.6",
        "emri": "Koni",
        "miniatura": "ligjeratat/java-08/fig/zh-05-thumb.jpg",
        "animacioni": "animacione/ZH-05.html",
        "hapa": 17
       },
       {
-       "numri": "Detyra 6",
+       "numri": "VII.7",
        "emri": "Piramida gjashtëkëndëshe",
        "miniatura": "ligjeratat/java-08/fig/zh-06-thumb.jpg",
        "animacioni": "animacione/ZH-06.html",
        "hapa": 18
       },
       {
-       "numri": "Detyra 7",
+       "numri": "VII.8",
        "emri": "Cilindri i pjerrët",
        "miniatura": "ligjeratat/java-08/fig/zh-07-thumb.jpg",
        "animacioni": "animacione/ZH-07.html",
        "hapa": 17
       },
       {
-       "numri": "Detyra 8",
+       "numri": "VII.9",
        "emri": "Ndërhyrja e dy cilindrave",
        "miniatura": "ligjeratat/java-08/fig/zh-08-thumb.jpg",
        "animacioni": "animacione/ZH-08.html",
        "hapa": 19
       },
       {
-       "numri": "Detyra 9",
+       "numri": "VII.10",
        "emri": "Ndërhyrja e cilindrit dhe prizmës",
        "miniatura": "ligjeratat/java-08/fig/zh-09-thumb.jpg",
        "animacioni": "animacione/ZH-09.html",
        "hapa": 19
       },
       {
-       "numri": "Detyra 10",
+       "numri": "VII.11",
        "emri": "Ndërhyrja e konit në cilindër",
        "miniatura": "ligjeratat/java-08/fig/zh-10-thumb.jpg",
        "animacioni": "animacione/ZH-10.html",
