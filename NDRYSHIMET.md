@@ -1,5 +1,13 @@
 # Përmbledhja e ndryshimeve dhe e përmirësimeve
 
+## Versioni 2.9 – versionet e reja të animacioneve I.1 dhe I.2 (27 dhjetor 2026)
+
+- **I.1** (`animacione/GI-DK-I-01.html`) dhe **I.2** (`animacione/GI-DK-I-02.html`) u zëvendësuan me versionet e reja të
+  dërguara. Përveç shiritit të navigimit dhe stilit të tij, fajllat janë njësoj si ata të dërguar.
+- Kartelat, miniaturat, numrat dhe adresat nuk ndryshuan; pjesa tjetër e webfaqes nuk u prek.
+
+---
+
 ## Versioni 2.8 – Vizatimi Teknik: dy nënseksione, III.43, III.44, I.1 dhe I.2 (27 dhjetor 2026)
 
 - **Dy nënseksione** te Vizatimi Teknik: *Ndërtimi i projeksioneve* (III.1–III.44) dhe *Dimensionimi konstruktiv*
