@@ -1,5 +1,12 @@
 # Përmbledhja e ndryshimeve dhe e përmirësimeve
 
+## Versioni 2.12 – miniaturat e reja të Gjeometrisë Deskriptive (27 dhjetor 2026)
+
+- U zëvendësuan të 37 miniaturat e Gjeometrisë Deskriptive (I.1–VII.11) me vizatimet e reja të dërguara, 960 × 600 px.
+- Emrat e skedarëve, kartelat, numrat, renditja, adresat dhe animacionet nuk ndryshuan.
+
+---
+
 ## Versioni 2.11 – ballina pa nëntitull (27 dhjetor 2026)
 
 - U hoq teksti «Platformë mësimore interaktive» nën titullin e ballinës, bashkë me fushën `nentitulli` në katalog dhe
