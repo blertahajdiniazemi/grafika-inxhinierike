@@ -7,7 +7,7 @@ GitHub Pages.
 | Grupi në ballinë | Përmbajtja | Animacione |
 |---|---|---|
 | **Vizatimi Teknik** | Nënseksioni *Ndërtimi i projeksioneve* – detyrat III.1–III.44 (44); nënseksioni *Dimensionimi konstruktiv* – I.1 dhe I.2 (2) | 46 (`GI-III-01` … `GI-III-44`, `GI-DK-I-01`, `GI-DK-I-02`) |
-| **Gjeometria Deskriptive** | Ushtrimet I–V të librit të dytë – detyrat I.1 … V.3 (16); Ushtrimi VI, aksonometria e pjerrët – detyrat VI.1 … VI.10 (10); ligjëratat e Javës VIII, zhvillimi i sipërfaqeve – VII.1 … VII.11 (11) | 37 (`GD-I-01` … `GD-VI-10`, `ZH-00` … `ZH-10`) |
+| **Gjeometria Deskriptive** | Shtatë nënseksione: *Projeksionet e pikës dhe të drejtëzës* – I.1–I.3 (3); *Projeksionet dhe gjurmët e rrafshit* – II.1–II.3 (3); *Transformimi dhe rrotullimi* – III.1–III.3 (3); *Problemet metrike: largësitë dhe këndet* – IV.1–IV.4 (4); *Ndërhyrja e trupave* – V.1–V.3 (3); *Paraqitja aksonometrike* – VI.1–VI.10 (10); *Zhvillimi i sipërfaqeve të trupave* (ligjëratat e Javës VIII) – VII.1–VII.11 (11) | 37 (`GD-I-01` … `GD-VI-10`, `ZH-00` … `ZH-10`) |
 
 Nën figurat e të dy grupeve shfaqet vetëm numri i detyrës (III.1 … te Vizatimi Teknik, I.1 … VII.11 te Gjeometria
 Deskriptive). Te Gjeometria Deskriptive kanë vetëm numrin edhe titulli i dritares së shfletuesit dhe teksti që del
@@ -147,11 +147,12 @@ Adresat e vjetra `grafika-inxhinierike/iii-01.html` … `iii-22.html` ridrejtohe
    }
    ```
    Për një animacion pa hapa (Dimensionimi konstruktiv) shkruaj `"hapa": 0`.
-   Te grupi me `"nenseksione": true` (Vizatimi Teknik) çdo njësi e `njesite` është nënseksion me titullin (`emri`) dhe
-   rrjetën e vet: detyra e re shtohet te lista `detyrat` e nënseksionit «Ndërtimi i projeksioneve» ose «Dimensionimi konstruktiv».
+   Te grupi me `"nenseksione": true` (sot të dy grupet) çdo njësi e `njesite` është nënseksion me titullin (`emri`) dhe
+   rrjetën e vet: detyra e re shtohet te lista `detyrat` e nënseksionit përkatës, p.sh. «Ndërtimi i projeksioneve» te
+   Vizatimi Teknik ose «Ndërhyrja e trupave» te Gjeometria Deskriptive.
    Me `"emri": ""` nën figurë shfaqet vetëm numri i detyrës (si VI.1–VI.10).
-   Ushtrim ose javë e re: shto te `njesite` e grupit një objekt `{"emri": "Ushtrimi I", "detyrat": [ … ]}`
-   (ose `"emri": "Java IX"`); emri i njësisë del nën figurë vetëm te një grup pa `"vetem_numri"`.
+   Nënseksion i ri: shto te `njesite` e grupit një objekt `{"emri": "Titulli i nënseksionit", "detyrat": [ … ]}`;
+   `emri` del si titull mbi rrjetën e nënseksionit, kurse nën figurë vetëm te një grup pa `"vetem_numri"`.
    Grupet e ballinës janë `kategorite` e katalogut – sot `vizatimi-teknik` dhe `gjeometria-deskriptive`:
    ```json
    {
@@ -159,6 +160,7 @@ Adresat e vjetra `grafika-inxhinierike/iii-01.html` … `iii-22.html` ridrejtohe
      "emri": "Gjeometria Deskriptive",
      "vetem_numri": true,
      "pa_emra": true,
+     "nenseksione": true,
      "burimet": ["Detyrat seminarike nga Gjeometria deskriptive (…)", "Ligjëratat e lëndës (…)"],
      "njesite": [ … ]
    }
