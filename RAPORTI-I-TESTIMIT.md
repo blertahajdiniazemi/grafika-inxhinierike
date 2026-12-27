@@ -1,5 +1,15 @@
 # Raporti i testimit
 
+## Versioni 2.9 – versionet e reja të I.1 dhe I.2 (27 dhjetor 2026)
+
+| Kontrolli | Rezultati |
+|---|---|
+| `GI-DK-I-01.html`, `GI-DK-I-02.html` kundrejt fajllave të dërguar | identike, përveç shiritit të navigimit dhe stilit të tij |
+| Të dy animacionet në 1366 × 768, 820 × 1180 dhe 390 × 844 | sllajderët 8/8 dhe 7/7, vlerat e rekomanduara, projeksionet dhe «Kthehu te ballina» punojnë; 0 gabime JavaScript |
+| `tools/build.py --check`, `tools/navigimi.py --kontrollo`, `tools/kontrollo.py` | 83 detyra/materiale, 107 fajlla HTML, **0 gabime**; `index.html` i pandryshuar |
+
+---
+
 ## Versioni 2.8 – dy nënseksione, III.43, III.44, I.1 dhe I.2 (27 dhjetor 2026)
 
 | Kontrolli | Rezultati |
