@@ -1,12 +1,12 @@
 # Grafika Inxhinierike – platformë mësimore interaktive
 
-Webfaqe statike (HTML, CSS, JavaScript – pa backend) me **79 animacione hap pas hapi** për lëndën
+Webfaqe statike (HTML, CSS, JavaScript – pa backend) me **83 animacione interaktive** për lëndën
 *Grafika Inxhinierike* (Universiteti i Prishtinës, Fakulteti i Inxhinierisë Mekanike). Publikohet me
 GitHub Pages.
 
 | Grupi në ballinë | Përmbajtja | Animacione |
 |---|---|---|
-| **Vizatimi Teknik** | Libri i parë i ushtrimeve (Grafika Inxhinierike), Ushtrimi III – detyrat III.1–III.42 | 42 (`GI-III-01` … `GI-III-42`) |
+| **Vizatimi Teknik** | Nënseksioni *Ndërtimi i projeksioneve* – detyrat III.1–III.44 (44); nënseksioni *Dimensionimi konstruktiv* – I.1 dhe I.2 (2) | 46 (`GI-III-01` … `GI-III-44`, `GI-DK-I-01`, `GI-DK-I-02`) |
 | **Gjeometria Deskriptive** | Ushtrimet I–V të librit të dytë – detyrat I.1 … V.3 (16); Ushtrimi VI, aksonometria e pjerrët – detyrat VI.1 … VI.10 (10); ligjëratat e Javës VIII, zhvillimi i sipërfaqeve – VII.1 … VII.11 (11) | 37 (`GD-I-01` … `GD-VI-10`, `ZH-00` … `ZH-10`) |
 
 Nën figurat e të dy grupeve shfaqet vetëm numri i detyrës (III.1 … te Vizatimi Teknik, I.1 … VII.11 te Gjeometria
@@ -29,13 +29,14 @@ Autorja e animacioneve dhe e webfaqes: **Blerta Hajdini Azemi**.
 
 ```
 .
-├── index.html                      Ballina: galeria e 79 figurave (2 grupe), butonat e grupeve
-├── animacione/                     79 animacionet – fajlla HTML të vetëmjaftueshëm
-│   ├── GI-III-01.html … GI-III-42.html   libri i parë
+├── index.html                      Ballina: galeria e 83 figurave (2 grupe), butonat e grupeve
+├── animacione/                     83 animacionet – fajlla HTML të vetëmjaftueshëm
+│   ├── GI-III-01.html … GI-III-44.html   Ndërtimi i projeksioneve
+│   ├── GI-DK-I-01.html, GI-DK-I-02.html  Dimensionimi konstruktiv (DK), në galeri I.1 dhe I.2
 │   ├── GD-I-01.html … GD-VI-10.html      Ushtrimet I–VI (GD = Gjeometria deskriptive)
 │   └── ZH-00.html … ZH-10.html           ligjëratat e Javës VIII (ZH = zhvillimi), në galeri VII.1 … VII.11
 ├── libri/
-│   ├── GI/fig/iii-01.png … iii-42.png    figurat e librit të parë (miniaturat e galerisë)
+│   ├── GI/fig/iii-01.png … iii-44.png, dk-i-01.webp, dk-i-02.png    miniaturat e Vizatimit Teknik
 │   ├── GI/faqe-41.jpg, faqe-45.jpg       faqet e librit nga repozitori origjinal (ballina nuk i përdor)
 │   └── GD/thumb/                         miniaturat e librit të dytë (të pastruara nga të dhënat personale) dhe të Ushtrimit VI
 ├── ligjeratat/java-08/fig/         miniaturat e animacioneve ZH (zh-00-thumb.jpg … zh-10-thumb.jpg)
@@ -94,7 +95,7 @@ python3 tools/testo-shfletues.py
 2. Regjistro dhe dërgo ndryshimet – `git add -A` regjistron edhe fajllat e fshirë:
    ```bash
    git add -A
-   git commit -m "Grafika Inxhinierike: galeria dhe 79 animacione me navigim të drejtpërdrejtë"
+   git commit -m "Grafika Inxhinierike: galeria dhe 83 animacione me navigim të drejtpërdrejtë"
    git push
    ```
 3. **Settings → Pages → Build and deployment → Source: *Deploy from a branch***, dega `main`, dosja `/ (root)`.
@@ -111,7 +112,8 @@ Adresat e vjetra `grafika-inxhinierike/iii-01.html` … `iii-22.html` ridrejtohe
 
 ## 4. Si shtohet një animacion i ri
 
-1. **Animacioni:** kopjoje në `animacione/` me emër sipas konventës – `GI-<ushtrimi>-<nr>.html` (libri i parë),
+1. **Animacioni:** kopjoje në `animacione/` me emër sipas konventës – `GI-<ushtrimi>-<nr>.html` (Ndërtimi i projeksioneve),
+   `GI-DK-<ushtrimi>-<nr>.html` (Dimensionimi konstruktiv, me stilin e navigimit nga `GI-DK-I-02.html`),
    `GD-<ushtrimi>-<nr>.html` (libri i dytë), `<prefiksi i temës>-<nr>.html` (ligjëratat, p.sh. `ZH-11.html`).
    Emrat janë **case-sensitive** në GitHub Pages. Në vendin ku duhet të dalin butonat, animacioni duhet ta ketë
    elementin bosh
@@ -144,6 +146,9 @@ Adresat e vjetra `grafika-inxhinierike/iii-01.html` … `iii-22.html` ridrejtohe
      "hapa": 15
    }
    ```
+   Për një animacion pa hapa (Dimensionimi konstruktiv) shkruaj `"hapa": 0`.
+   Te grupi me `"nenseksione": true` (Vizatimi Teknik) çdo njësi e `njesite` është nënseksion me titullin (`emri`) dhe
+   rrjetën e vet: detyra e re shtohet te lista `detyrat` e nënseksionit «Ndërtimi i projeksioneve» ose «Dimensionimi konstruktiv».
    Me `"emri": ""` nën figurë shfaqet vetëm numri i detyrës (si VI.1–VI.10).
    Ushtrim ose javë e re: shto te `njesite` e grupit një objekt `{"emri": "Ushtrimi I", "detyrat": [ … ]}`
    (ose `"emri": "Java IX"`); emri i njësisë del nën figurë vetëm te një grup pa `"vetem_numri"`.
@@ -194,7 +199,7 @@ e shënojnë numrin edhe vetë, në titullin e faqes dhe në rreshtin mbi titull
 - **Kontrolli:**
   `python3 tools/build.py --check` (katalogu dhe skedarët), `python3 tools/navigimi.py --kontrollo` (butonat në
   animacione përputhen me katalogun), `python3 tools/kontrollo.py` (lidhjet, shkronjat e mëdha/vogla, `#id`-të),
-  `python3 tools/testo-shfletues.py` (shfletuesi: 79 kartela, filtrat, 79 animacione × 3 butona, ridrejtimet,
+  `python3 tools/testo-shfletues.py` (shfletuesi: 83 kartela, filtrat, 83 animacione × 3 butona, ridrejtimet,
   telefon/tablet/kompjuter).
 
 Varësi të jashtme gjatë ekzekutimit: vetëm fontet Barlow nga Google Fonts (pa internet zëvendësohen me fontet e

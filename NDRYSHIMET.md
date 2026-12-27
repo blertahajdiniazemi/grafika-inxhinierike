@@ -1,5 +1,20 @@
 # Përmbledhja e ndryshimeve dhe e përmirësimeve
 
+## Versioni 2.8 – Vizatimi Teknik: dy nënseksione, III.43, III.44, I.1 dhe I.2 (27 dhjetor 2026)
+
+- **Dy nënseksione** te Vizatimi Teknik: *Ndërtimi i projeksioneve* (III.1–III.44) dhe *Dimensionimi konstruktiv*
+  (I.1, I.2). Në katalog janë dy njësi të grupit; cilësimi i ri `"nenseksione": true` i shfaq me titull dhe rrjetë të veten.
+- **Animacionet e reja:** `GI-III-43.html`, `GI-III-44.html`, `GI-DK-I-01.html` (fajlli i dërguar `1(1).html`) dhe
+  `GI-DK-I-02.html` (`2(1).html`).
+- **Navigimi.** Te GI-III-44 butoni «Në vijim» çonte te III.45, që nuk ekziston; tani çon te I.1. Fajllat e dimensionimit
+  konstruktiv nuk e kishin shiritin e navigimit; u shtuan `<style id="nav-css">` dhe `<nav class="nav-anim">`. Modelet,
+  parametrat dhe kontrollet nuk u prekën. Te GI-III-42 u shtua «Në vijim: III.43 →».
+- **Miniaturat** `iii-43.png`, `iii-44.png`, `dk-i-01.webp` dhe `dk-i-02.png` në `libri/GI/fig/` janë figurat e dërguara,
+  pa ndryshim.
+- **Gjithsej 83 animacione:** 46 te Vizatimi Teknik dhe 37 te Gjeometria Deskriptive.
+
+---
+
 ## Versioni 2.7 – versioni i ri i animacionit VI.4 (26 dhjetor 2026)
 
 - **VI.4** (`animacione/GD-VI-04.html`) u zëvendësua me versionin e ri të dërguar. Trupi, masat dhe 17 hapat janë të

@@ -1,5 +1,19 @@
 # Raporti i testimit
 
+## Versioni 2.8 – dy nënseksione, III.43, III.44, I.1 dhe I.2 (27 dhjetor 2026)
+
+| Kontrolli | Rezultati |
+|---|---|
+| 4 animacionet e reja kundrejt fajllave të dërguar | 4/4 identike, përveç shiritit të navigimit (dhe stilit të tij te GI-DK-I-01 e GI-DK-I-02) |
+| GI-III-43, GI-III-44 në shfletues | 14/14 hapa secili; 0 gabime JavaScript |
+| GI-DK-I-01, GI-DK-I-02 në shfletues | sllajderët 8/8 dhe 7/7, «Rifillo», «Animo», pamjet, rrotullimi dhe vijat e padukshme punojnë; 0 gabime JavaScript |
+| Filtrat | Të gjitha 83 kartela, Vizatimi Teknik 46 (dy nënseksionet), Gjeometria Deskriptive 37 |
+| Animacionet e mëparshme | ndryshoi vetëm `<nav>` te GI-III-42 |
+| `tools/build.py --check`, `tools/navigimi.py --kontrollo`, `tools/kontrollo.py` | 83 detyra/materiale, 23 ridrejtime, 107 fajlla HTML, **0 gabime** |
+| Testi i plotë me shfletues, në nënadresën `/grafika-inxhinierike/` | 83/83 kartela, 83/83 animacione × butonat, 23/23 ridrejtime, 2 / 3 / 4 kolona |
+
+---
+
 ## Versioni 2.7 – versioni i ri i animacionit VI.4 (26 dhjetor 2026)
 
 | Kontrolli | Rezultati |

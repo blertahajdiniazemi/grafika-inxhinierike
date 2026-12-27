@@ -86,11 +86,17 @@ def kartela(d, kat, nj):
             f'<span class="teksti">{teksti}</span></a></li>')
 
 def grupi(kat):
-    """Një grup i galerisë për secilën kategori, me titullin e vet; çdo grup fillon në rresht të ri."""
-    kartelat = ''.join(kartela(d, kat, n) for n in kat['njesite'] for d in n['detyrat'])
+    """Një grup i galerisë për secilën kategori, me titullin e vet; çdo grup fillon në rresht të ri.
+    Kategoria me "nenseksione": true (Vizatimi Teknik) i shfaq njësitë si nënseksione, secilën me titullin dhe rrjetën e vet."""
+    def rrjeta(njesite):
+        return '  <ul class="rezultatet">' + ''.join(kartela(d, kat, n) for n in njesite for d in n['detyrat']) + '</ul>\n'
+    if kat.get('nenseksione'):
+        permbajtja = ''.join(f'  <h3 class="nenseksioni-titulli">{esc(n["emri"])}</h3>\n{rrjeta([n])}' for n in kat['njesite'])
+    else:
+        permbajtja = rrjeta(kat['njesite'])
     return (f'<section class="galeria-grupi" id="grupi-{esc(kat["id"])}" data-kategoria="{esc(kat["id"])}" aria-labelledby="titulli-{esc(kat["id"])}">\n'
             f'  <h2 class="grupi-titulli" id="titulli-{esc(kat["id"])}">{esc(kat["emri"])}</h2>\n'
-            f'  <ul class="rezultatet">{kartelat}</ul>\n'
+            f'{permbajtja}'
             '</section>\n')
 
 def ballina():

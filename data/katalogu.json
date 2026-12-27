@@ -12,12 +12,13 @@
    "id": "vizatimi-teknik",
    "emri": "Vizatimi Teknik",
    "vetem_numri": true,
+   "nenseksione": true,
    "burimet": [
     "Detyrat seminarike nga Grafika Inxhinierike (Prof. Asoc. Dr. Shpetim Lajqi, MSc. Rifat Krasniqi; Universiteti i Prishtinës, Fakulteti i Inxhinierisë Mekanike, 2021)"
    ],
    "njesite": [
     {
-     "emri": "Ushtrimi III",
+     "emri": "Ndërtimi i projeksioneve",
      "detyrat": [
       {
        "numri": "III.1",
@@ -312,6 +313,39 @@
        "miniatura": "libri/GI/fig/iii-42.png",
        "animacioni": "animacione/GI-III-42.html",
        "hapa": 13
+      },
+      {
+       "numri": "III.43",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-43.png",
+       "animacioni": "animacione/GI-III-43.html",
+       "hapa": 14
+      },
+      {
+       "numri": "III.44",
+       "emri": "Trupi makinerik",
+       "miniatura": "libri/GI/fig/iii-44.png",
+       "animacioni": "animacione/GI-III-44.html",
+       "hapa": 14
+      }
+     ]
+    },
+    {
+     "emri": "Dimensionimi konstruktiv",
+     "detyrat": [
+      {
+       "numri": "I.1",
+       "emri": "Dimensionimi konstruktiv i pjesës",
+       "miniatura": "libri/GI/fig/dk-i-01.webp",
+       "animacioni": "animacione/GI-DK-I-01.html",
+       "hapa": 0
+      },
+      {
+       "numri": "I.2",
+       "emri": "Dimensionimi konstruktiv i mbajtësit",
+       "miniatura": "libri/GI/fig/dk-i-02.png",
+       "animacioni": "animacione/GI-DK-I-02.html",
+       "hapa": 0
       }
      ]
     }
