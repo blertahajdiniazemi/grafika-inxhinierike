@@ -1,5 +1,12 @@
 # Përmbledhja e ndryshimeve dhe e përmirësimeve
 
+## Versioni 2.11 – ballina pa nëntitull (27 dhjetor 2026)
+
+- U hoq teksti «Platformë mësimore interaktive» nën titullin e ballinës, bashkë me fushën `nentitulli` në katalog dhe
+  stilin e tij. Pjesa tjetër e webfaqes nuk u prek.
+
+---
+
 ## Versioni 2.10 – Gjeometria Deskriptive: shtatë nënseksione (27 dhjetor 2026)
 
 - **Shtatë nënseksione** te Gjeometria Deskriptive, njësoj si te Vizatimi Teknik: *Projeksionet e pikës dhe të drejtëzës*
