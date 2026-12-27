@@ -36,7 +36,7 @@ Autorja e animacioneve dhe e webfaqes: **Blerta Hajdini Azemi**.
 │   ├── GD-I-01.html … GD-VI-10.html      Ushtrimet I–VI (GD = Gjeometria deskriptive)
 │   └── ZH-00.html … ZH-10.html           ligjëratat e Javës VIII (ZH = zhvillimi), në galeri VII.1 … VII.11
 ├── libri/
-│   ├── GI/fig/iii-01.png … iii-44.png, dk-i-01.webp, dk-i-02.png    miniaturat e Vizatimit Teknik
+│   ├── GI/fig/iii-01.png … iii-44.png, dk-i-01.png, dk-i-02.png    miniaturat e Vizatimit Teknik
 │   ├── GI/faqe-41.jpg, faqe-45.jpg       faqet e librit nga repozitori origjinal (ballina nuk i përdor)
 │   └── GD/thumb/                         miniaturat e librit të dytë (të pastruara nga të dhënat personale) dhe të Ushtrimit VI
 ├── ligjeratat/java-08/fig/         miniaturat e animacioneve ZH (zh-00-thumb.jpg … zh-10-thumb.jpg)

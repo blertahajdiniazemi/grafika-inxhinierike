@@ -9,7 +9,7 @@
 - **Navigimi.** Te GI-III-44 butoni «Në vijim» çonte te III.45, që nuk ekziston; tani çon te I.1. Fajllat e dimensionimit
   konstruktiv nuk e kishin shiritin e navigimit; u shtuan `<style id="nav-css">` dhe `<nav class="nav-anim">`. Modelet,
   parametrat dhe kontrollet nuk u prekën. Te GI-III-42 u shtua «Në vijim: III.43 →».
-- **Miniaturat** `iii-43.png`, `iii-44.png`, `dk-i-01.webp` dhe `dk-i-02.png` në `libri/GI/fig/` janë figurat e dërguara,
+- **Miniaturat** `iii-43.png`, `iii-44.png`, `dk-i-01.png` dhe `dk-i-02.png` në `libri/GI/fig/` janë figurat e dërguara,
   pa ndryshim.
 - **Gjithsej 83 animacione:** 46 te Vizatimi Teknik dhe 37 te Gjeometria Deskriptive.
 
