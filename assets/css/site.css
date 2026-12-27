@@ -69,10 +69,9 @@ p { margin: 0 0 10px; }
 .menyja a:hover { color: var(--ink); background: var(--panel); }
 .menyja a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--proj); }
 
-/* ---------- Titulli dhe nëntitulli ---------- */
+/* ---------- Titulli ---------- */
 .hero { margin: 4px 0 18px; }
 .hero h1 { font-size: clamp(44px, 7vw, 78px); max-width: 14ch; }
-.hero .nen { font-family: var(--font-display); font-weight: 500; font-size: clamp(19px, 2.4vw, 25px); color: var(--muted); max-width: 44ch; margin: 8px 0 0; line-height: 1.25; }
 
 /* ---------- Butonat e kategorive dhe galeria ----------
    Dy grupe (Vizatimi Teknik, Gjeometria Deskriptive), secili me titullin e vet dhe rrjetën e vet, që

@@ -2,7 +2,6 @@
  "_shenim": "Burimi i vetëm i të dhënave të webfaqes. Pas çdo ndryshimi: python3 tools/build.py && python3 tools/navigimi.py",
  "lenda": {
   "titulli": "Grafika Inxhinierike",
-  "nentitulli": "Platformë mësimore interaktive",
   "pershkrimi": "Animacione interaktive hap pas hapi për detyrat seminarike të Grafikës Inxhinierike dhe të Gjeometrisë deskriptive dhe për shembujt nga ligjëratat.",
   "autori": "Blerta Hajdini Azemi",
   "analytics_id": "G-0B1WNW49K1"

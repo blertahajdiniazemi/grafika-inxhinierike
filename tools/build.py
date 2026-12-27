@@ -125,7 +125,6 @@ def ballina():
 <main id="permbajtja">
 <section class="hero">
   <h1>{esc(LENDA['titulli'])}</h1>
-  <p class="nen">{esc(LENDA['nentitulli'])}</p>
 </section>
 <section class="galeria" id="galeria" aria-label="Galeria e detyrave dhe e animacioneve">
   <div class="cipat" role="group" aria-label="Filtro sipas kategorisë">{cipat}</div>
