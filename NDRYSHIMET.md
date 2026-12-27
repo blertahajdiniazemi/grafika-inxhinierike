@@ -1,5 +1,19 @@
 # Përmbledhja e ndryshimeve dhe e përmirësimeve
 
+## Versioni 2.13 – nënseksioni «Prerja e trupave», VIII.1–VIII.4 (27 dhjetor 2026)
+
+- **Nënseksion i ri** në fund të Gjeometrisë Deskriptive, pas «Zhvillimi i sipërfaqeve të trupave»: *Prerja e trupave*
+  (VIII.1–VIII.4).
+- **Animacionet e reja,** pa ndryshim nga fajllat e dërguar: `GD-VIII-01.html` (prerja e prizmës me rrafshin R, 9 hapa),
+  `GD-VIII-02.html` (piramida, 8 hapa), `GD-VIII-03.html` (cilindri, 9 hapa) dhe `GD-VIII-04.html` (koni dhe madhësia
+  reale, 10 hapa).
+- **Miniaturat** `viii-01.jpg` … `viii-04.jpg` në `libri/GD/thumb/`, 960 × 600 px, janë vizatuar nga vizatimi i përfunduar
+  i secilit animacion.
+- **Navigimi.** Te VII.11 (`ZH-10.html`) u shtua «Në vijim: VIII.1 →».
+- **Gjithsej 87 animacione:** 46 te Vizatimi Teknik dhe 41 te Gjeometria Deskriptive, që tani ka tetë nënseksione.
+
+---
+
 ## Versioni 2.12 – miniaturat e reja të Gjeometrisë Deskriptive (27 dhjetor 2026)
 
 - U zëvendësuan të 37 miniaturat e Gjeometrisë Deskriptive (I.1–VII.11) me vizatimet e reja të dërguara, 960 × 600 px.

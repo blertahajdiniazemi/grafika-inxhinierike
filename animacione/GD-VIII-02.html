@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIII.2</title>
+<!--
+  VIII.2 — PRERJA E PIRAMIDËS TREFAQËSORE ME RRAFSHIN R, me vlera që ndërrohen nga përdoruesi.
+  Ndërtuar mbi GD-VIII-01.html (prerja e prizmës): i njëjti motor 2-D dhe 3-D, e njëjta tabelë, i njëjti rrëshqitës kohor.
+  Dallimet nga VIII.1:
+    • gjeo(): baza ABC dhe kulmi K; brinjët AK, BK, CK nuk janë paralele, prandaj mënyra e ndërtimit zgjidhet për secilën;
+    • ndertoHapat(): hapat e piramidës dhe rasti kur R kalon pikërisht nëpër K;
+    • tabela: rreshtat A, B, C, K, R; A, B dhe C nuk mund të bien në të njëjtën drejtëz.
+    • kendi3D(): këndi fillestar i pamjes 3-D zgjidhet sipas vlerave, që R dhe prerja të mos shihen nga tehu.
+  Pjesët e skriptit:  1) gjeometria  2) fleta  3) pamja 3-D  4) hapat  5) vlerat  6) luajtja.
+  Vlerat fillestare: konstantja FILLIMI. Tekstet e hapave: ndertoHapat().
+-->
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+body{background:#e9eef0;color:#17313a;font:14px/1.45 Arial,Helvetica,sans-serif;padding:16px}
+.wrap{width:min(2400px,100%);min-height:calc(100vh - 32px);min-height:calc(100dvh - 32px);margin:0 auto;display:flex;flex-direction:column;gap:10px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;background:#fff;border:1px solid #c9d6d8;border-radius:8px;padding:6px 11px;min-height:34px;font-size:13px}
+button:hover{background:#f1f7f7}button:disabled{opacity:.4;cursor:default;background:#fff}
+button.primary{background:#0b7f86;border-color:#0b7f86;color:#fff;font-weight:bold;min-width:86px}
+button.primary:hover{background:#076b72}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,.gut:focus-visible{outline:3px solid #e9b568;outline-offset:2px}
+select{padding:5px;min-height:34px;border:1px solid #c9d6d8;border-radius:8px;background:#fff;font-size:13px}
+input[type=range]{accent-color:#0b7f86;margin:0;min-width:0;width:100%}
+sub{font-size:.72em;line-height:0}
+
+/* ——— paraqitja: kompjuter · tablet · telefon ——— */
+.fusha{flex:1;display:grid;row-gap:10px;grid-template-columns:300px 12px minmax(0,var(--a,1fr)) 14px minmax(0,var(--b,1fr));
+ grid-template-rows:auto minmax(440px,1fr) auto;grid-template-areas:"ctl . txt txt txt" "pan . fl gut v3" "tl tl tl tl tl"}
+.bar button{padding:6px 8px}.bar select{padding:5px 2px}
+.bar{grid-area:ctl;display:flex;gap:4px;align-items:center;flex-wrap:wrap;align-self:start}
+.teksti{grid-area:txt;max-width:150ch}
+.paneli{grid-area:pan}.fleta{grid-area:fl}.gut{grid-area:gut}.v3{grid-area:v3}#tl{grid-area:tl}
+.paneli,.fleta,.v3{background:#fffef9;border-radius:6px;box-shadow:0 8px 18px #22424a1f}
+
+/* teksti i hapit */
+.teksti .kreu{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px}
+#stepno{color:#5f737a;font-size:13px;white-space:nowrap}
+#captitle{margin:0;font-size:17px;line-height:1.3}
+#capterm{color:#b00040;font-weight:bold;font-size:14px;white-space:pre-wrap;font-variant-numeric:tabular-nums}
+#captext{margin:2px 0 0}
+
+/* paneli i vlerave */
+.paneli{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+h1{margin:0;font-size:16px;line-height:1.25}
+.kryet{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.kryet h2,#pikatT h2{margin:0;font-size:14px}
+.kryet button{min-height:30px;padding:3px 11px}
+.vlerat{display:grid;grid-template-columns:30px repeat(3,minmax(0,1fr));gap:4px 6px;align-items:center}
+.vlerat .k{font-weight:bold;font-size:15px}.vlerat .k.r{color:#39398c}
+.vlerat .h{text-align:center;color:#5f737a;font-size:13px;line-height:1.1}
+.vlerat .z0{text-align:center;color:#7f8d92;font-size:15px}
+.vlerat input{width:100%;height:31px;padding:0 4px;border:1px solid #c9d6d8;border-radius:6px;background:#fff;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
+.vlerat input.zgj{border-color:#0b7f86;box-shadow:inset 0 0 0 1px #0b7f86}
+.vlerat input[aria-invalid=true]{border-color:#c0211a;box-shadow:inset 0 0 0 1px #c0211a;background:#fdeeec;color:#a01810}
+.rrega{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 8px;align-items:center}
+.rrega #rrEmri{grid-column:1/-1;font-weight:bold}
+.rrega button{width:34px;padding:0;font-size:18px;line-height:1}
+.rrega .shkalla{display:flex;justify-content:space-between;color:#5f737a;font-size:12px;line-height:1}
+.mesazhi{margin:0;font-size:13px;line-height:1.35;padding:7px 9px;border-radius:6px;background:#eef4f4;color:#17313a}
+.mesazhi:empty{display:none}.mesazhi.gabim{background:#fdeeec;color:#8f1710}.mesazhi.lajm{background:#fbf1dc;color:#5c4108}
+#pikatT{border-top:1px solid #d7e0e1;padding-top:9px}
+#pikat{margin-top:3px;font-variant-numeric:tabular-nums}
+#pikat .rr{display:grid;grid-template-columns:30px repeat(3,minmax(0,1fr));gap:0 6px;text-align:center;font-size:14px;line-height:1.6}
+#pikat .rr b{text-align:left;color:#b00040}#pikat .rr.pa span{visibility:hidden}#pikat .rr.pa b{opacity:.4}
+
+/* fleta: ngjyrat sipas rolit, si në figurën e detyrës */
+.fleta{position:relative;min-width:0;overflow:hidden}
+#paper{position:absolute;inset:0;width:100%;height:100%;display:block}
+#paper line,#paper path{fill:none;stroke-linecap:round}
+.rrj{stroke-width:1px;shape-rendering:crispEdges}.p2{stroke:#f3eee5}.p2f{stroke:#e9e1d3}.p1{stroke:#e8efef}.p1f{stroke:#d9e4e5}
+.bosht{stroke:#1d3238;stroke-width:calc(1.6px*var(--sw,1))}.shig{fill:#1d3238}.shk{stroke:#1d3238;stroke-width:calc(1.1px*var(--sw,1))}
+.br{stroke:#1f2b30;stroke-width:calc(2px*var(--sw,1))}#paper .br.h{stroke-width:calc(1.5px*var(--sw,1));stroke-linecap:butt}
+.gj{stroke:#39398c;stroke-width:calc(2.3px*var(--sw,1))}
+.lidh{stroke:#dc8e55;stroke-width:calc(1.2px*var(--sw,1))}
+.beta{stroke:#7fa81f;stroke-width:calc(1.6px*var(--sw,1))}.beta.m{stroke-width:calc(2.2px*var(--sw,1))}.beta.f{stroke-width:calc(1.2px*var(--sw,1))}
+.brez{stroke:#c3dc86;stroke-width:calc(8px*var(--sw,1));opacity:.75}
+.pr{stroke:#df004f;stroke-width:calc(2.8px*var(--sw,1))}.vz{stroke:#df004f;stroke-width:calc(1px*var(--sw,1))}.sek{fill:#df004f;fill-opacity:.08}
+.pk{fill:#badfe2;stroke:#1f2b30;stroke-width:calc(1.2px*var(--sw,1))}.pk.o{fill:#fffef9}.pk.r{stroke:#39398c}
+.pk.b{fill:#fffef9;stroke:#6d9410;stroke-width:calc(1.5px*var(--sw,1))}.pk.i{fill:#6d9410}.pk.s{fill:#fffef9;stroke:#df004f;stroke-width:calc(2px*var(--sw,1))}
+#paper text{fill:#17242a;paint-order:stroke;stroke:#fffef9;stroke-width:var(--halo,3.6px);stroke-linejoin:round}
+#paper text.r{fill:#39398c}#paper text.b{fill:#54740b}#paper text.n{fill:#b00040}#paper text.s{fill:#5f737a}#paper text.pj{fill:#5f737a}
+#paper .kal{opacity:.45}#paper text.kal{opacity:.75}#paper .brez.kal{opacity:.28}
+#paper line.on,#paper path.on{stroke:#d28b28;stroke-width:calc(2.6px*var(--sw,1))}#paper .brez.on{stroke:#e6d08a;stroke-width:calc(8px*var(--sw,1))}#paper .pr.on{stroke-width:calc(3.2px*var(--sw,1))}#paper .vz.on{stroke-width:calc(1px*var(--sw,1))}#paper text.on{fill:#ad6b12}
+
+/* pamja 3-D (si te V.1) */
+.gut{cursor:col-resize;display:flex;align-items:center;justify-content:center;touch-action:none;border-radius:6px}
+.gut::before{content:'';width:4px;height:48px;border-radius:2px;background:#c3d0d2}
+.gut:hover::before,.gut:focus-visible::before{background:#0b7f86}
+.v3{position:relative;min-width:0;overflow:hidden}
+.v3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.v3 canvas:active{cursor:grabbing}
+.v3bar{position:absolute;left:8px;top:8px;right:8px;display:flex;gap:4px;flex-wrap:wrap;align-items:center;pointer-events:none}
+.v3bar>*{pointer-events:auto}
+.v3bar button{min-height:28px;padding:3px 10px;font-size:12px;border-radius:7px;background:#fffef9}
+.v3bar button[aria-pressed=true]{background:#e1f0f0;border-color:#0b7f86;color:#0b5f65;font-weight:bold}
+.v3bar .sep{width:1px;height:20px;background:#d7e0e1;margin:0 3px}
+.v3hint{position:absolute;right:10px;bottom:7px;font-size:12px;color:#6b7c82;pointer-events:none}.v3hint .gisht{display:none}
+@media(pointer:coarse){.v3hint .miu{display:none}.v3hint .gisht{display:inline}}
+
+/* tablet dhe dritare më e ngushtë: vlerat në një brez mbi vizatime */
+@media(max-width:1179px){
+ .fusha{grid-template-columns:minmax(0,var(--a,1fr)) 14px minmax(0,var(--b,1fr));grid-template-rows:auto auto auto minmax(440px,1fr) auto;
+  grid-template-areas:"ctl ctl ctl" "txt txt txt" "pan pan pan" "fl gut v3" "tl tl tl"}
+ .paneli{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px 20px;align-items:start}
+ h1,.kryet,.mesazhi{grid-column:1}h1{display:none}
+ .vlerat{grid-column:1;grid-template-columns:16px repeat(5,minmax(0,1fr));grid-template-rows:auto repeat(3,auto);grid-auto-flow:column}
+ .vlerat .k{text-align:center}
+ .anash{grid-column:2;grid-row:1/span 4}
+}
+@media(min-width:1180px){.anash{display:contents}}
+@media(max-width:1179px){.anash{display:flex;flex-direction:column;gap:10px}}
+/* telefon: fleta, teksti, vlerat dhe pamja 3-D njëra pas tjetrës */
+@media(max-width:759px){
+ body{padding:10px}.wrap{min-height:0}
+ .fusha{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"ctl" "fl" "tl" "txt" "pan" "v3"}
+ .fleta{aspect-ratio:8/9}.v3{aspect-ratio:1/1}.gut{display:none}
+ .paneli{display:flex;align-items:stretch;padding:10px 12px}
+ .bar button:not(.primary){padding:6px 9px}
+}
+@media(pointer:coarse){.vlerat input{height:38px;font-size:16px}.rrega button{width:44px;min-height:44px}.rrega input[type=range]{height:32px}.v3bar button{min-height:34px}.v3 canvas{touch-action:pan-y}}
+</style>
+<style id="nav-css">
+.nav-anim{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px}
+.nav-anim a{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;border:1px solid #c9d6d8;border-radius:8px;background:#fff;color:#17313a;text-decoration:none;font:bold 13px/1 Arial,Helvetica,sans-serif}
+.nav-anim a:hover{background:#f1f7f7}
+.nav-anim a.tjetri{margin-left:auto;background:#0b7f86;border-color:#0b7f86;color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <nav class="nav-anim" aria-label="Navigimi"><a class="kthehu" href="../index.html#GD-VIII-02">← Kthehu te ballina</a><span class="fqinjet" style="margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px"><a class="paraprak" href="GD-VIII-01.html" title="Detyra paraprake: VIII.1">← Paraprake: VIII.1</a><a class="tjetri" href="GD-VIII-03.html" title="Detyra në vijim: VIII.3">Në vijim: VIII.3 →</a></span></nav>
+ <main class="fusha" id="fusha">
+  <div class="bar" role="group" aria-label="Animacioni">
+   <button id="restart" title="Nga fillimi" aria-label="Nga fillimi">↻</button>
+   <button id="prev" title="Hapi i mëparshëm" aria-label="Hapi i mëparshëm">←</button>
+   <button id="play" class="primary">▶ Luaj</button>
+   <button id="next" title="Hapi tjetër" aria-label="Hapi tjetër">→</button>
+   <button id="end" title="Në fund" aria-label="Në fund">⏭&#xFE0E;</button>
+   <select id="speed" aria-label="Shpejtësia"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="3">3×</option></select>
+  </div>
+  <div class="teksti" id="teksti" aria-live="polite">
+   <div class="kreu"><span id="stepno"></span><h2 id="captitle"></h2><span id="capterm"></span></div>
+   <p id="captext"></p>
+  </div>
+  <section class="paneli" aria-label="Vlerat e detyrës">
+   <h1>Prerja e piramidës me rrafshin R</h1>
+   <div class="kryet"><h2>Vlerat në cm</h2><button id="rifillo" title="Kthe vlerat fillestare të detyrës">Rifillo</button></div>
+   <div class="vlerat" role="group" aria-label="Koordinatat e pikave dhe rrafshi R">
+    <span></span><span class="h">x</span><span class="h">y</span><span class="h">z</span>
+    <span class="k">A</span><input data-f="A.x" aria-label="x e pikës A"><input data-f="A.y" aria-label="y e pikës A"><span class="z0" title="Baza shtrihet në rrafshin e parë të projeksionit">0</span>
+    <span class="k">B</span><input data-f="B.x" aria-label="x e pikës B"><input data-f="B.y" aria-label="y e pikës B"><span class="z0">0</span>
+    <span class="k">C</span><input data-f="C.x" aria-label="x e pikës C"><input data-f="C.y" aria-label="y e pikës C"><span class="z0">0</span>
+    <span class="k">K</span><input data-f="K.x" aria-label="x e kulmit K"><input data-f="K.y" aria-label="y e kulmit K"><input data-f="K.z" aria-label="z e kulmit K">
+    <span class="k r">R</span><input data-f="R.x" aria-label="Rx"><input data-f="R.y" aria-label="Ry"><input data-f="R.z" aria-label="Rz">
+   </div>
+   <p class="mesazhi" id="mesazhi" role="status"></p>
+   <div class="anash">
+    <div class="rrega"><span id="rrEmri"></span><button id="rrM" aria-label="Zvogëlo për 0,5">−</button><input type="range" id="rr" step="0.5"><button id="rrP" aria-label="Rrit për 0,5">+</button><span></span><span class="shkalla"><span id="rrLo"></span><span id="rrHi"></span></span></div>
+    <div id="pikatT"><h2>Pikat e prerjes</h2><div id="pikat"></div></div>
+   </div>
+  </section>
+  <div class="fleta" id="fleta"><svg id="paper" role="img" aria-label="Prerja e piramidës ABCK me rrafshin R në dy projeksione: projeksioni i dytë mbi boshtin x, projeksioni i parë nën të"></svg></div>
+  <div class="gut" id="gut" role="separator" aria-orientation="vertical" aria-label="Ndarësi i pamjeve 2-D dhe 3-D" aria-valuemin="25" aria-valuemax="75" aria-valuenow="50" tabindex="0" title="Tërhiq për të ndryshuar gjerësinë e pamjeve · dyklik: gjysmë për gjysmë"></div>
+  <div class="v3" id="v3">
+   <canvas id="c3" role="img" aria-label="Pamja 3-D e piramidës, e rrafshit R dhe e prerjes; tërhiq me miun për ta rrotulluar"></canvas>
+   <div class="v3bar">
+    <button id="orb" aria-pressed="true" title="Rrotullimi automatik i kamerës rreth boshtit z">⟳ Orbitë</button>
+    <span class="sep"></span>
+    <button data-v="iso" title="Pamja aksonometrike (dyklik mbi skenë bën të njëjtën)">3-D</button>
+    <button data-v="top" title="Pamja nga sipër, si projeksioni i parë (′)">Plani</button>
+    <button data-v="front" title="Pamja nga përpara, si projeksioni i dytë (″)">Ballorja</button>
+    <span class="sep"></span>
+    <button id="prj" aria-pressed="false" title="Projeksionet ortogonale në π₁ (′) dhe në π₂ (″)">Projeksionet</button>
+   </div>
+   <div class="v3hint"><span class="miu">tërhiq: rrotullo · rrota: zmadho · dyklik: rikthe</span><span class="gisht">një gisht: rrotullo · dy gishta: zmadho</span></div>
+  </div>
+  <input id="tl" type="range" min="0" max="1000" value="0" aria-label="Koha e animacionit">
+ </main>
+</div>
+<script>
+'use strict';
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+
+/* ——— VLERAT FILLESTARE (cm) ——— z e bazës ABC është gjithmonë 0; K është kulmi */
+const FILLIMI={A:{x:1,y:3},B:{x:4,y:1},C:{x:5,y:3.5},K:{x:9,y:7,z:5},R:{x:11,y:8,z:7}};
+const KUFI=15,HAPI=.5;                               /* vlerat: nga −15 deri në 15 cm, me hap 0,5 */
+
+/* ——— SHKRIMI ——— numrat me presje; _1 ose _x në tekst = indeks poshtë */
+const nr=(v,d=2)=>{const r=Math.round(v*10**d)/10**d;return String(r||0).replace('.',',').replace('-','−')};
+const nr2=v=>{const t=(Math.abs(v)<.005?0:v).toFixed(2);return t.replace('.',',').replace('-','−')};
+const kord=(p,f=nr)=>`(${f(p.x)};\u00a0${f(p.y)};\u00a0${f(p.z)})`;           /* me hapësira që nuk thyhen */
+const brP=(ne,sh)=>ne.replace(/./g,m=>m+sh);                          /* 'AK','′' → 'A′K′' */
+const lista=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' dhe '+a[a.length-1];
+const html=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/_(\d+|[a-z])/g,'<sub>$1</sub>');
+
+/* ——— 1) GJEOMETRIA — çdo pikë, vijë dhe dukshmëri llogaritet nga vlerat (cm) ——— */
+const s3=(p,q)=>({x:p.x-q.x,y:p.y-q.y,z:p.z-q.z}),a3=(p,q)=>({x:p.x+q.x,y:p.y+q.y,z:p.z+q.z}),
+      m3=(p,k)=>({x:p.x*k,y:p.y*k,z:p.z*k}),d3=(p,q)=>p.x*q.x+p.y*q.y+p.z*q.z,
+      c3=(a,b)=>({x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x}),l3=p=>Math.hypot(p.x,p.y,p.z),
+      lq=(p,q,t)=>a3(p,m3(s3(q,p),t));
+const KU=['A','B','C'],zero=v=>Math.abs(v)<1e-9?0:v;
+
+/* dyfishi i sipërfaqes së bazës, me shenjë; 0 kur A, B dhe C bien në të njëjtën drejtëz */
+const siperfaqja=v=>(v.B.x-v.A.x)*(v.C.y-v.A.y)-(v.B.y-v.A.y)*(v.C.x-v.A.x);
+
+function gjeo(v){
+ const P={};for(const k of KU)P[k]={x:v[k].x,y:v[k].y,z:0};
+ const K=P.K={...v.K},ori=Math.sign(siperfaqja(v));
+ /* faqet anësore ABK, BCK, CAK me normale të jashtme. Brinja është e dukshme kur së paku njëra faqe fqinje
+    kthehet nga vëzhguesi: sipër për projeksionin e parë, përpara për projeksionin e dytë */
+ const faqet=KU.map((k,i)=>{const N=m3(c3(s3(P[KU[(i+1)%3]],P[k]),s3(K,P[k])),ori);return {lart:zero(N.z)>0,para:zero(N.y)>0}});
+ const duk={baza:faqet.map(f=>f.lart),
+  an:KU.map((_,i)=>({lart:faqet[i].lart||faqet[(i+2)%3].lart,para:faqet[i].para||faqet[(i+2)%3].para}))};
+ /* rrafshi R: x/Rx + y/Ry + z/Rz = 1 */
+ const R=v.R,NR={x:1/R.x,y:1/R.y,z:1/R.z},f=p=>zero(d3(NR,p)-1);
+ const G={P,h:K.z,duk,R,pikat:[],rend:[],an:[],prek:null};
+
+ /* pikat e prerjes: mbi brinjët anësore ('a'), mbi bazën ('p'; kulm:1 kur R kalon pikërisht nëpër A, B ose C),
+    ose vetë kulmi K ('k') kur R kalon nëpër të */
+ const fp=KU.map(k=>f(P[k])),fK=f(K);let pk=[];
+ if(fK===0)pk.push({lloji:'k',ne:'K',p:K});
+ KU.forEach((k,i)=>{const j=(i+1)%3,l=KU[j];
+  if(fp[i]===0)pk.push({lloji:'p',ne:k,kulm:1,p:P[k]});
+  else if(fp[i]*fK<0){const t=fp[i]/(fp[i]-fK);pk.push({lloji:'a',i,ne:k+'K',t,p:lq(P[k],K,t)})}
+  if(fp[i]*fp[j]<0)pk.push({lloji:'p',ne:k+l,p:lq(P[k],P[l],fp[i]/(fp[i]-fp[j]))})});
+ if(pk.length>2){
+  const c=m3(pk.reduce((s,q)=>a3(s,q.p),{x:0,y:0,z:0}),1/pk.length);
+  for(const q of pk)q.an=Math.atan2(q.p.y-c.y,q.p.x-c.x)*ori;
+  pk.sort((a,b)=>a.an-b.an);
+  let S=0;pk.forEach((q,i)=>{const b=pk[(i+1)%pk.length].p;S+=q.p.x*b.y-q.p.y*b.x});
+  if(Math.abs(S)>1e-7){
+   /* numërimi fillon te brinja e parë anësore e prerë (AK, po të pritet), përndryshe te K ose te pikat mbi bazën;
+      brinjët anësore vijnë njëra pas tjetrës */
+   const an=pk.filter(q=>q.lloji==='a').sort((a,b)=>a.i-b.i),i0=pk.indexOf(an[0]||pk.find(q=>q.lloji==='k')||pk.find(q=>q.lloji==='p'));
+   pk=[...pk.slice(i0),...pk.slice(0,i0)];if(an.length>1&&pk[1]!==an[1])pk=[pk[0],...pk.slice(1).reverse()];
+   G.pikat=pk.map((q,i)=>({...q,nr:i+1}));
+   for(const q of G.pikat){const g=G.rend[G.rend.length-1];
+    if(q.lloji==='p'&&g&&g.lloji==='p')g.pikat.push(q);else G.rend.push({lloji:q.lloji,pikat:[q]})}
+  }}
+ if(!G.pikat.length&&pk.length)G.prek=pk;                              /* R vetëm e prek piramidën */
+
+ /* rrafshi ndihmës β nëpër çdo brinjë anësore të prerë, në tri mënyra. Brinjët nuk janë paralele, prandaj
+    mënyra zgjidhet veç e veç për secilën:
+    n — β ⊥ π₂ (si në figurë): x = xₚ e pret R₁ në M, projeksioni i dytë i brinjës e pret R₂ në N;
+    h — β ∥ R₁: horizontalet e R nëpër skajet e brinjës takojnë π₂ në A0 dhe A1, vija A0A1 e pret R₂ në S;
+    f — β ∥ R₂: njësoj me frontale, në rrafshin π₁ dhe me gjurmën R₁ */
+ const ne={h:w=>({x:w.x+R.x*w.y/R.y,y:0,z:w.z}),f:w=>({x:w.x+R.x*w.z/R.z,y:w.y,z:0})},fl=p=>[p.x,p.y-p.z];
+ const qendra=[...Object.values(P).flatMap(p=>[[p.x,p.y],[p.x,-p.z]]),[R.x,0],[0,R.y],[0,-R.z]];
+ const shk=ps=>{let a=0,b=0,c=0,d=0;for(const [x,w] of [...qendra,...ps.map(fl)]){a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,w);d=Math.max(d,w)}
+  return Math.min(560/(b-a+2),610/(d-c+2))},s0=shk([]);
+ G.an=G.pikat.filter(q=>q.lloji==='a');
+ for(const q of G.an){const p=P[KU[q.i]],n=q.n=s3(K,p);n.x=zero(n.x);n.y=zero(n.y);
+  for(const m of 'hf')q[m]={A0:ne[m](p),A1:ne[m](K),S:ne[m](q.p)};
+  const den=n.x===0?0:n.z/n.x+R.z/R.x;
+  if(Math.abs(den)>1e-6){const x=(R.z+n.z/n.x*p.x)/den;q.M={x:p.x,y:R.y*(1-p.x/R.x),z:0};q.N={x,y:0,z:R.z*(1-x/R.x)}}
+  /* mënyra n mbetet, përveç kur nuk e jep pikën ose i nxjerr pikat ndihmëse larg fletës; atëherë merret h, pastaj f */
+  const drejt=n.x===0&&n.y===0,mat=m=>shk(Object.values(q[m]))/s0,sn=q.N?shk([q.M,q.N])/s0:0,sh=mat('h'),sf=drejt||Math.abs(n.y)>.1*Math.abs(n.x)?mat('f'):0;
+  const u=q.N?{x:q.N.x-q.M.x,y:-q.M.y}:{x:0,y:0},mn=Math.hypot(u.x,u.y),L=mn*Math.hypot(n.x,n.y);   /* mn: largësia ndërmjet M dhe N në fletë */
+  const kendi=L?Math.asin(Math.min(1,Math.abs(u.x*n.y-u.y*n.x)/L))*180/Math.PI:90;
+  const keq=n.x===0?'x':!q.N||sn<.6?'larg':mn<.5?'afer':kendi<5?'kendi':'';q.menyra='n';q.arsyeja='';
+  if(keq){const m=sh>=.6||sh>=sf?'h':'f',sm=m==='h'?sh:sf;
+   if(keq==='x'||!q.N||mn<1e-6||sm>.6||sm>sn){q.menyra=m;q.arsyeja=keq;Object.assign(q,q[m])}}}
+ /* kur R kalon nëpër K, këtë e tregon horizontalja e R nëpër K: ajo takon R₂ në S */
+ if(G.pikat.some(q=>q.lloji==='k')){const S=ne.h(K);if(shk([S])/s0>.5)G.KS=S}
+ return G}
+
+/* ——— 2) FLETA — vizatimi 2-D ———
+   Vizatohet drejtpërdrejt në piksela të ekranit: shkalla U (px për cm), origjina dhe madhësia e shkrimit
+   llogariten nga vlerat dhe nga madhësia e fletës, që asgjë të mos dalë jashtë saj. */
+const FL={W:600,H:640,U:40,ox:0,oy:0,fz:14,ax:{x0:0,x1:1,z:-1,y:1}};
+const pt=(x,w)=>({x:FL.ox+x*FL.U,y:FL.oy+w*FL.U}),                    /* w: poshtë boshtit x pozitive */
+      pr1=p=>pt(p.x,p.y),pr2=p=>pt(p.x,-p.z),bosh=p=>pt(p.x,0);       /* ′ · ″ · në boshtin x */
+const sub=(p,q)=>({x:p.x-q.x,y:p.y-q.y}),add=(p,q)=>({x:p.x+q.x,y:p.y+q.y}),mul=(p,k)=>({x:p.x*k,y:p.y*k}),
+      len=p=>Math.hypot(p.x,p.y),unit=p=>mul(p,1/(len(p)||1)),lq2=(p,q,t)=>add(p,mul(sub(q,p),t));
+
+/* pikat ndihmëse që duhet të hyjnë në fletë, si [x, w] */
+const ndihmeset=G=>[...G.an.flatMap(q=>q.menyra==='n'?[q.M,q.N]:[q.A0,q.A1,q.S]),...(G.KS?[G.KS]:[])].map(p=>[p.x,p.y-p.z]);
+function pershtat(G){
+ const r=$('fleta').getBoundingClientRect(),W=FL.W=Math.max(240,Math.round(r.width)),H=FL.H=Math.max(240,Math.round(r.height));
+ let a=0,b=0,c=0,d=0;const K=(x,w)=>{a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,w);d=Math.max(d,w)};
+ for(const p of Object.values(G.P)){K(p.x,p.y);K(p.x,-p.z)}
+ K(G.R.x,0);K(0,G.R.y);K(0,-G.R.z);
+ /* pikat ndihmëse hyjnë të gjitha në fletë; vetëm kur do ta zvogëlonin vizatimin nën 40 %, ato të largëtat priten nga skaji i saj */
+ const nd=ndihmeset(G),shk=()=>Math.min(W/(b-a+2),H/(d-c+2)),s0=shk(),k0=[a,b,c,d];for(const q of nd)K(...q);
+ if(shk()<.4*s0){[a,b,c,d]=k0;const gj=2.2*(b-a),la=2.2*(d-c),k=[a-gj,b+gj,c-la,d+la];for(const [x,w] of nd)K(clamp(x,k[0],k[1]),clamp(w,k[2],k[3]))}
+ a=Math.floor(a*2)/2;b=Math.ceil(b*2)/2;c=Math.floor(c*2)/2;d=Math.ceil(d*2)/2;
+ const mx=12,ml=a<0?0:6,my=8,e=.55,f=.95,g=.8,fz=FL.fz=clamp(14*Math.min(W/540,H/600),12,24);
+ const U=FL.U=Math.min((W-2*mx-ml)/(b-a+e+f),(H-2*my)/(d-c+2*g),4.6*fz);
+ FL.ox=(W+ml-(b-a+e+f)*U)/2+(e-a)*U;                       /* ml: vend për numrat majtas boshtit y */
+ FL.oy=(H-(d-c+2*g)*U)/2+(g-c)*U;
+ FL.ax={x0:a-e,x1:b+f,z:c-g,y:d+g}}
+
+/* elementet: vijë · pikë · etiketë · vijëzim · sipërfaqe.  Opsionet: par njëkohësisht me të mëparshmin (par:.7 = pasi të jetë vizatuar 70 % e tij) ·
+   sh kohëzgjatja · deri elementi që e zëvendëson · deriHapi hapi ku zhduket · zbeh shfaqet me zbehje */
+const L=(a,b,cls,o)=>({k:'l',a,b,cls,...o}),D=(p,cls='pk',o)=>({k:'d',p,cls,r:FL.fz*.26,...o}),
+      T=(p,v,cls,d,o)=>({k:'t',ank:Array.isArray(p)?p:[p],v,cls,d,...o}),
+      Z=(segs,cls,o)=>({k:'z',segs,cls,...o}),F=(poly,cls,o)=>({k:'f',poly,cls,...o});
+let steps=[],dur=0,time=0,cur=0,playing=false,speed=1,last=0;
+/* hapi: s.v(…) shton elemente, s.r() nis radhën tjetër — 2-D dhe 3-D shkojnë bashkë, radhë pas radhe */
+function st(key,titulli,teksti,term=''){const s={key,titulli,teksti,term,rr:[[]]};steps.push(s);
+ s.v=(...its)=>{for(const it of its.flat(9))if(it&&!(it.k==='l'&&len(sub(it.b,it.a))<.7))s.rr[s.rr.length-1].push(it);return s};
+ s.r=()=>{s.rr.push([]);return s};return s}
+
+/* kohët: sipas gjatësisë në cm, që shpejtësia të mos varet nga madhësia e ekranit */
+const PRITJA=1.5,KOHA={bosht:22,lidh:12,beta:8,br:10,gj:9,pr:7};
+const koha=it=>it.sh??({d:.16,t:.26,z:.9,f:.5}[it.k]||(it.zbeh?.35:clamp(len(sub(it.b,it.a))/FL.U/(KOHA[it.cls.split(' ')[0]]||10),.22,1.3)));
+function kohet(){                                                                      /* s.ngad: sa herë më ngadalë luhet hapi */
+ let t=0;steps.forEach((s,i)=>{const g=s.ngad||1;s.start=t;s.rrt=[];
+  for(const its of s.rr){const t0=t;let a=t,b=t;
+   let d=0;for(const it of its){it.i=i;it.dur=koha(it)*g;it.start=it.par?a+(it.par<1?it.par*d:0):b;if(!(it.par<1)){a=it.start;d=it.dur}b=Math.max(b,it.start+it.dur+(it.par?0:.04))}
+   s.rrt.push([t0,Math.max(b,t0+(its.min||0))]);t=s.rrt[s.rrt.length-1][1]+.14*g}
+  s.end=t+PRITJA*g;t=s.end});dur=t;
+ for(const s of steps)for(const its of s.rr)for(const it of its){
+  it.iOff=it.deri?it.deri.i:it.deriHapi??99;it.off=it.deri?it.deri.start:it.deriHapi<steps.length?steps[it.deriHapi].start:Infinity}}
+
+/* vijëzimi brenda shumëkëndëshit; këndi zgjidhet larg drejtimit të brinjëve */
+function vijezo(poly,hapi,ang){const dir={x:Math.cos(ang),y:Math.sin(ang)},nx=-dir.y,ny=dir.x,ps=poly.map(p=>p.x*nx+p.y*ny),
+  lo=Math.min(...ps),hi=Math.max(...ps),out=[];
+ for(let t=lo+hapi*.6;t<hi;t+=hapi){const c=[];
+  poly.forEach((p,i)=>{const j=(i+1)%poly.length,a=ps[i]-t,b=ps[j]-t;if((a<=0&&b>0)||(a>0&&b<=0))c.push(lq2(p,poly[j],a/(a-b)))});
+  if(c.length>1){c.sort((p,q)=>(p.x-q.x)*dir.x+(p.y-q.y)*dir.y);if(len(sub(c[c.length-1],c[0]))>hapi*.25)out.push([c[0],c[c.length-1]])}}
+ return out}
+function kendiVijezimit(polet){const br=polet.flatMap(ps=>ps.map((p,i)=>{const q=ps[(i+1)%ps.length];return Math.atan2(q.y-p.y,q.x-p.x)}));let m=null;
+ for(const g of [-45,45,-30,30,-60,60,-75,15]){const a=g*Math.PI/180,d=Math.min(...br.map(b=>{const x=Math.abs(a-b)%Math.PI;return Math.min(x,Math.PI-x)}));
+  if(!m||d>m.d+.08)m={a,d}}return m.a}
+
+/* ——— etiketat ——— */
+const ARIAL='Arial,Helvetica,sans-serif',TIMES='"Times New Roman",Times,serif';
+const SHKRIMI={e:['bold',1],n:['bold',1],r:['bold',1],b:['italic',1.22,TIMES],x:['normal',1.2],s:['normal',.8],                    /* s: numrat në boshte */
+ pj:['normal',.86]};
+const matja=document.createElement('canvas').getContext('2d');
+/* pjesët e etiketës: _indeks poshtë, shenjat ′ ″ të ndara e të dukshme */
+function pjeset(it){const [st,m,fam=ARIAL]=SHKRIMI[it.cls.split(' ')[0]],fz=FL.fz*m,out=[];let w=0,poshte=0;
+ for(const p of it.v.split(/(_(?:\d+|[a-z]))/).filter(Boolean)){const i=p[0]==='_',fs=i?fz*.72:fz;if(i)poshte=1;
+  for(const g of (i?p.slice(1):p).replace(/″/g,'′′').split(/(′+)/).filter(Boolean)){const pr=g[0]==='′',f=pr?fs*1.2:fs,ls=pr?.8:0;
+   matja.font=`${st} ${f}px ${fam}`;const gj=matja.measureText(g).width+ls*g.length;out.push({t:g,fs:f,dy:i?fz*.24:0,ls});w+=gj}}
+ it.pj=out;it.fz=fz;it.st=st;it.fam=fam;it.w=w;it.lart=fz*.8;it.h=fz*(.8+(poshte||it.cls[0]==='b'?.22:.04))}
+/* gjatësia e segmentit brenda kutisë */
+function brenda(ax,ay,bx,by,b){let t0=0,t1=1;const dx=bx-ax,dy=by-ay;let r;
+ if(dx===0){if(ax<b.x0||ax>b.x1)return 0}else{let u=(b.x0-ax)/dx,v=(b.x1-ax)/dx;if(u>v){r=u;u=v;v=r}if(u>t0)t0=u;if(v<t1)t1=v;if(t0>=t1)return 0}
+ if(dy===0){if(ay<b.y0||ay>b.y1)return 0}else{let u=(b.y0-ay)/dy,v=(b.y1-ay)/dy;if(u>v){r=u;u=v;v=r}if(u>t0)t0=u;if(v<t1)t1=v;if(t0>=t1)return 0}
+ return (t1-t0)*Math.hypot(dx,dy)}
+const mbiv=(a,b)=>Math.max(0,Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0))*Math.max(0,Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0));
+/* Çdo etiketë provon vende rreth pikës (ose vijës) së vet, duke nisur nga drejtimi i preferuar, dhe merr atë me
+   më pak përplasje. Llogariten vetëm elementet që shihen në të njëjtën kohë me të. */
+function vendosEtiketat(all){
+ const PESHA={bosht:.8,shk:.3,lidh:.4,beta:.5,brez:.1,br:1,gj:1,pr:1.1,vz:.14},{W,H,fz}=FL,sg=[],pk=[];
+ for(const it of all){const w=(PESHA[it.cls.split(' ')[0]]||0)*(it.nd?.65:1);                /* vijat ndihmëse zbehen pas hapit të tyre */
+  if(it.k==='l')sg.push({a:it.a,b:it.b,w,i:it.i,j:it.iOff});
+  else if(it.k==='z')for(const [a,b] of it.segs)sg.push({a,b,w,i:it.i,j:it.iOff});
+  else if(it.cls==='shig')it.poly.forEach((a,n)=>sg.push({a,b:it.poly[(n+1)%it.poly.length],w:1,i:it.i,j:it.iOff}));   /* shigjetat e boshteve */
+  else if(it.k==='d'){const r=it.r+1.2;pk.push({cx:it.p.x,cy:it.p.y,x0:it.p.x-r,x1:it.p.x+r,y0:it.p.y-r,y1:it.p.y+r,i:it.i,j:it.iOff})}}
+ const bashke=(a,b)=>Math.max(a.i,b.i)<Math.min(a.j??a.iOff,b.j??b.iOff);
+ const et=all.filter(it=>it.k==='t');et.forEach(pjeset);
+ for(const it of et)it.sh=et.filter(o=>o!==it&&bashke(it,o));                                    /* etiketat që shihen bashkë me të */
+ const kutia=(it,cx,cy)=>({x0:cx-it.w/2-1,x1:cx+it.w/2+1,y0:cy-it.h/2-1,y1:cy+it.h/2+1});
+ /* çmimi i një vendi; ndalet sapo kalon kufirin (vendi më i mirë i gjetur deri atëherë) */
+ const cmimi=(it,b,af,d0,kufiri)=>{let c=b.x0<2||b.y0<2||b.x1>W-2||b.y1>H-2?1e4:0;
+  const g={x0:b.x0-5,x1:b.x1+5,y0:b.y0-5,y1:b.y1+5};                                        /* pak hapësirë e lirë përreth */
+  for(const o of it.sh)if(o.b&&!o.fshehur&&mbiv(g,o.b)){const m=mbiv(b,o.b),nm=o.cls==='s';c+=m?(nm?9:30)+m*(nm?.12:1.5):nm?0:3;if(c>kufiri)return c}
+  for(const o of af.pk){const m=mbiv(b,o);if(m)c+=8+m*.8;
+   else if(d0&&Math.hypot(Math.max(b.x0-o.cx,0,o.cx-b.x1),Math.max(b.y0-o.cy,0,o.cy-b.y1))<d0-1)c+=9;                                   /* pika më e afërt duhet të jetë e vetja */
+   if(c>kufiri)return c}
+  for(const s of af.sg){const e=brenda(s.a.x,s.a.y,s.b.x,s.b.y,g);if(!e)continue;const l=brenda(s.a.x,s.a.y,s.b.x,s.b.y,b);c+=(l?3+l:0)*s.w+e*s.w*.09;if(c>kufiri)return c}
+  return c};
+ const afer=(it,ks)=>{const z=fz*4+it.w,q={x0:Math.min(...ks.map(p=>p.x))-z,x1:Math.max(...ks.map(p=>p.x))+z,y0:Math.min(...ks.map(p=>p.y))-z,y1:Math.max(...ks.map(p=>p.y))+z};
+  return {sg:sg.filter(s=>s.w&&bashke(it,s)&&brenda(s.a.x,s.a.y,s.b.x,s.b.y,q)),pk:pk.filter(o=>bashke(it,o)&&mbiv(o,q))}};
+ const vende=it=>{const out=[],pd=Math.atan2(it.d[1],it.d[0]);
+  for(const a of it.ank)for(const r of [.5,.7,1,1.4,1.9,2.6,3.4])for(let k=0;k<24;k++){const an=k/24*2*Math.PI,cx=Math.cos(an),cy=Math.sin(an);
+   let da=Math.abs(an-pd)%(2*Math.PI);if(da>Math.PI)da=2*Math.PI-da;if(it.ank.length>1&&da>.6&&Math.abs(da-Math.PI)>.6)continue;
+   const e=Math.abs(cx)*it.w/2+Math.abs(cy)*it.h/2;                                          /* kutia mbetet krejt në anën e vet */
+   out.push({d:it.ank.length>1?0:r*fz*.62,x:a.x+cx*(r*fz*.62+e),y:a.y+cy*(r*fz*.62+e),pen:(r-.5)*7+da*(it.ank.length>1?1.6:2.6)})}
+  return out.sort((a,b)=>a.pen-b.pen)};
+ const auto=et.filter(it=>!it.fix&&!it.vende);
+ /* vendet e caktuara: emrat e boshteve dhe numrat. Numri kalon në anën tjetër të vijës së vet kur një vijë kryesore do ta priste */
+ for(const it of et)if(it.fix){let m=null;for(const [x,y,an] of it.fix){const b=kutia(it,an==='end'?x-it.w/2:x+it.w/2,y-it.lart+it.h/2);let c=(m?6:0)+(b.x0<1||b.x1>W-1?50:0);
+   if(it.fix.length>1)for(const o of et)if(o!==it&&o.b&&o.fix&&mbiv(b,o.b))c+=40;                 /* as mbi numrin fqinj */
+   if(it.fix.length>1)for(const s of sg){const l=s.w>.2&&bashke(it,s)&&brenda(s.a.x,s.a.y,s.b.x,s.b.y,b);if(l)c+=(3+l)*s.w}
+   if(!m||c<m.c)m={b,c}}
+  it.b=m.b}
+ /* dy numra nuk shkruhen njëri mbi tjetrin: mbetet i pari */
+ {const nm=et.filter(it=>it.cls==='s');nm.forEach((it,i)=>{it.fshehur=nm.some((o,j)=>j<i&&!o.fshehur&&mbiv(it.b,o.b)>0)})}
+ for(const it of auto){it.af=afer(it,it.ank);it.vv=vende(it)}
+ for(let k=0;k<3;k++)for(const it of auto){if(it.fshih&&k<2)continue;let m=null;
+  if(it.v0){const b=kutia(it,it.v0.x,it.v0.y);m={b,v:it.v0,c:cmimi(it,b,it.af,it.v0.d,1e9)+it.v0.pen}}      /* vendi i radhës së kaluar */
+  for(const v of it.vv){if(m&&v.pen>=m.c)break;const b=kutia(it,v.x,v.y),c=cmimi(it,b,it.af,v.d,m?m.c-v.pen:1e9)+v.pen;if(!m||c<m.c)m={b,c,v}}
+  it.b=m.b;it.v0=m.v;it.fshehur=it.fshih&&m.c>it.fshih}
+ for(const it of et)if(it.vende){let m=null;it.vende.forEach(([x,y,an],i)=>{const b=kutia(it,an==='end'?x-it.w/2:x+it.w/2,y),c=cmimi(it,b,{sg:sg.filter(s=>s.w),pk},0,1e9)+i*2;if(!m||c<m.c)m={b,c}});
+  it.b=m.b;it.fshehur=m.c>it.fshih}
+ /* numri në bosht dhe emri i β nga një hap i mëparshëm i lënë vendin etiketës që shfaqet mbi ta, nga çasti kur ajo shfaqet */
+ for(const it of et)if(it.cls==='s'||it.cls==='b')for(const o of it.sh)if(o.cls!=='s'&&!o.fshehur&&(it.cls==='s'||o.i>it.i)&&mbiv(it.b,o.b)>2)it.off=Math.min(it.off,o.start);
+ for(const it of et){it.x=it.b.x0+1;it.y=it.b.y0+1+it.lart}}
+/* pikat që përputhen marrin një etiketë të përbashkët, p.sh. A′≡K′; kur njëra vjen më vonë, etiketa plotësohet atëherë */
+function bashkoEtiketat(){const e=[];for(const s of steps){
+ for(const its of s.rr)for(const it of its)if(it.k==='t'&&it.ank.length===1&&/^[en]\b/.test(it.cls)&&!it.fix){it.h0=s;
+  const o=e.find(o=>!o.deri&&o.cls===it.cls&&len(sub(o.ank[0],it.ank[0]))<1.5);
+  if(!o)e.push(it);else if(o.h0===s){o.v+='≡'+it.v;it.bosh=1}else{it.v=o.v+'≡'+it.v;o.deri=it;e.push(it)}}
+ s.rr=s.rr.map(its=>{const m=its.min,r=its.filter(it=>!it.bosh);r.min=m;return r})}}
+
+/* ——— vendosja në SVG dhe paraqitja në një çast të dhënë ——— */
+function el(tag,a={},p){const n=document.createElementNS(NS,tag);for(const k in a)n.setAttribute(k,a[k]);if(p)p.appendChild(n);return n}
+const f1=v=>Math.round(v*10)/10,dSeg=segs=>segs.map(([a,b])=>`M${f1(a.x)} ${f1(a.y)}L${f1(b.x)} ${f1(b.y)}`).join('');
+const SHTRESAT=['rrj','f','brez','shk','vz','lidh','beta','h','bosht','br','gj','t','pr','d','tn'];       /* t: etiketat · tn: numrat e pikave të prerjes */
+let ITEMS=[];
+/* rrjeta 1 cm × 1 cm, mezi e dukshme, si letër milimetrike: sipër boshtit x me ngjyrën e π₂, poshtë me ngjyrën e π₁ (si në 3-D);
+   çdo vijë e pestë është pak më e theksuar. Nuk është pjesë e animacionit dhe nuk ndikon te etiketat */
+function rrjeta(g){const {W,H,U,ox,oy}=FL,h=U<9?5:1,d={p2:'',p2f:'',p1:'',p1f:''},v=(k,i,s)=>{d[k+(i%5?'':'f')]+=s};
+ for(let i=Math.ceil(-ox/U/h)*h;ox+i*U<W;i+=h){const x=f1(ox+i*U);v('p2',i,`M${x} 0V${f1(oy)}`);v('p1',i,`M${x} ${f1(oy)}V${H}`)}
+ for(let j=Math.ceil(-oy/U/h)*h;oy+j*U<H;j+=h)if(j)v(j<0?'p2':'p1',j,`M0 ${f1(oy+j*U)}H${W}`);
+ for(const k in d)el('path',{d:d[k],class:'rrj '+k},g)}
+function instalo(){
+ const svg=$('paper'),g={};svg.setAttribute('viewBox',`0 0 ${FL.W} ${FL.H}`);svg.replaceChildren();for(const s of SHTRESAT)g[s]=el('g',{},svg);
+ rrjeta(g.rrj);bashkoEtiketat();kohet();ITEMS=steps.flatMap(s=>s.rr.flat());vendosEtiketat(ITEMS);
+ for(const it of ITEMS){const c0=it.cls.split(' ')[0];it.p0=null;it.kal=null;
+  if(it.k==='l'){it.n=el('line',{x1:f1(it.a.x),y1:f1(it.a.y),x2:f1(it.b.x),y2:f1(it.b.y),class:it.cls},g[/\bh\b/.test(it.cls)?'h':c0]);
+   if(/\bh\b/.test(it.cls)){const Ln=len(sub(it.b,it.a)),d=8,s=5,k=Math.max(1,Math.round((Ln+s)/(d+s)));it.n.style.strokeDasharray=`${f1((Ln+s)/k-s)} ${s}`}}
+  else if(it.k==='d')it.n=el('circle',{cx:f1(it.p.x),cy:f1(it.p.y),r:f1(it.r),class:it.cls},g.d);
+  else if(it.k==='z')it.n=el('path',{d:dSeg(it.segs),class:it.cls},g[c0]);
+  else if(it.k==='f')it.n=el('polygon',{points:it.poly.map(p=>`${f1(p.x)},${f1(p.y)}`).join(' '),class:it.cls},it.cls==='shig'?g.bosht:g.f);
+  else{it.n=el('text',{x:f1(it.x),y:f1(it.y),class:it.cls,'font-family':it.fam.replace(/"/g,"'")},it.cls==='n'?g.tn:g.t);let y=0;
+   if(it.st==='italic')it.n.setAttribute('font-style','italic');else it.n.setAttribute('font-weight',it.st);
+   for(const p of it.pj){const sp=el('tspan',{'font-size':f1(p.fs),dy:f1(p.dy-y)},it.n);if(p.ls)sp.setAttribute('letter-spacing',p.ls);sp.textContent=p.t;y=p.dy}}}
+ svg.style.setProperty('--halo',f1(FL.fz*.26)+'px');svg.style.setProperty('--sw',f1(clamp(FL.fz/14,.9,1.6)*10)/10)}
+function vizatoFleten(){
+ for(const it of ITEMS){
+  const p=time<=it.start||time>it.off||it.fshehur?-1:clamp((time-it.start)/it.dur),kal=it.nd&&cur>it.i;
+  if(p!==it.p0){const n=it.n;
+   if((p<0)!==(it.p0!==null&&it.p0<0)||it.p0===null)n.style.display=p<0?'none':'';
+   if(p>=0){n.classList.toggle('on',p<1);
+    if(it.k==='l'&&!it.zbeh){n.setAttribute('x2',f1(it.a.x+(it.b.x-it.a.x)*p));n.setAttribute('y2',f1(it.a.y+(it.b.y-it.a.y)*p))}
+    else if(it.k==='z')n.setAttribute('d',dSeg(it.segs.slice(0,Math.ceil(it.segs.length*p))));
+    else n.style.opacity=p>=1?'':p}
+   it.p0=p}
+  if(kal!==it.kal){it.n.classList.toggle('kal',!!kal);it.kal=kal}}}
+
+/* ——— 3) PAMJA 3-D ———
+   Motori M3 i GD-V-01, me nisjen të ndarë nga rindërtimi i skenës:
+     M3.fillo()   lidhet me faqen një herë të vetme (kanavaca, miu, butonat, cikli i vizatimit);
+     M3.pastro()  e zbraz skenën;  M3.ngarko()  i llogarit kohët, kuadrimin dhe rrafshet π₁, π₂ për skenën e re.
+   Skena:  q=M3.hap(i) për hapin i (0 = i pari), pastaj q.r(k) për radhën k të hapit dhe
+     q.L(a,b,kl,o) segment · q.P(pikat,kl,o) vijë e thyer · q.F(pikat,o) faqe e tejdukshme · q.D(p,kl,o) pikë
+     q.T(p,tekst,kl,o) etiketë · q.S(trupi,o) trupi (M3.poli(faqet), poliedër konveks).
+   Klasat: ax boshtet · gr ndihmëse · k1 piramida · kr rrafshi R · kg rrafshi β · kl vijat lidhëse · kb prerja
+           — shtesa: f e hollë · dt pika-pika · s/big madhësia e tekstit · it shkronjë e pjerrët.
+   Opsionet: w pesha kohore · par njëkohësisht me të mëparshmin · rest dukshmëria pas hapit · pr projeksionet në π₁, π₂
+             nd element ndihmës (nuk e zgjeron kuadrin) · vis:false pa provë dukshmërie · closed · op errësia · c ngjyra
+             nga pika prej së cilës largohet etiketa.
+   Projeksion ortogonal; kamera rrotullohet rreth boshtit z. E plotë = e dukshme, me viza = e padukshme. */
+const M3=(()=>{
+ const Z3={x:0,y:0,z:0},TAU=2*Math.PI,cl=clamp,u3=p=>m3(p,1/(l3(p)||1)),lp=lq,ease=t=>t<.5?2*t*t:1-2*(1-t)*(1-t);
+ const CO={ax:'#1d3238',gr:'#8e9b9e',k1:'#22323a',kr:'#39398c',kg:'#6d9410',kl:'#cf7a3a',kb:'#d6004c',dm:'#5f737a'};
+ const LW={ax:1.6,gr:1,k1:2,kr:2.2,kg:1.9,kl:1.3,kb:2.8,dm:1};
+ const FC={k1:['#8ea5ad','#eef4f5']},HL='#d28b28',PAPER='#fffef9';
+ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),HX={};
+ const mixc=(a,b,t)=>{const A=HX[a]||(HX[a]=hex(a)),B=HX[b]||(HX[b]=hex(b));return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'};
+ const HP=[],ALL=[];
+ let cv,ctx,oc,ox,box,W=1,H=1,DPR=1,FS=1,K0=20,K=20,CEN=Z3,SC={x:0,y:0},E={x:0,y:1,z:0},RR={x:1,y:0,z:0},UU={x:0,y:0,z:1},LT=Z3,PL=null;
+ let OCC=[],FIT=[],orbit=true,prj=false,need=true,drag=null,idle=0,lastTs=0;
+ const DEF={th:-.8,ph:.42},cam={...DEF,zoom:1,tw:null},PTR=new Map();let pare=true;
+
+ /* ——— ndërtimi i skenës ——— */
+ function hap(i){const h=HP[i]||(HP[i]={it:[],r:0});
+  const add=(o,x)=>{const it=Object.assign(o,x||{});it.r0=h.r;h.it.push(it);return it};
+  const api={r(k){h.r=k;return api},
+   L:(a,b,k='gr',o)=>add({t:'L',ps:[a,b],k},o),P:(ps,k='gr',o)=>add({t:'P',ps,k},o),F:(ps,o)=>add({t:'F',ps,k:'gr'},o),
+   D:(p,k='gr',o)=>add({t:'D',p,k},o),T:(p,v,k='',o)=>add({t:'T',p,v,k},o),S:(s,o)=>add({t:'S',s,k:''},o)};
+  return api}
+ const newell=ps=>{const n={x:0,y:0,z:0};for(let i=0;i<ps.length;i++){const a=ps[i],b=ps[(i+1)%ps.length];
+  n.x+=(a.y-b.y)*(a.z+b.z);n.y+=(a.z-b.z)*(a.x+b.x);n.z+=(a.x-b.x)*(a.y+b.y)}return u3(n)};
+ /* poliedër konveks nga faqet (normalet e jashtme gjenden vetë) */
+ function poli(faces,o={}){let c=Z3,k=0;for(const f of faces)for(const p of f){c=a3(c,p);k++}c=m3(c,1/k);
+  const fs=faces.map(ps=>{let n=newell(ps),off=d3(n,ps[0]);if(d3(n,c)>off){n=m3(n,-1);off=-off}return {ps,n,o:off}});
+  return {fs,hs:fs.map(f=>({n:f.n,o:f.o})),c:'k1',al:.5,cen:c,pts:faces.flat(),...o}}
+
+ /* ——— dukshmëria: rreze drejt shikuesit ——— */
+ const inRay=(p,v,hs)=>{let t0=-1e18,t1=1e18;for(const h of hs){const a=d3(h.n,v),b=h.o-1e-9-d3(h.n,p);
+   if(Math.abs(a)<1e-14){if(b<=0)return false;continue}if(a>0)t1=Math.min(t1,b/a);else t0=Math.max(t0,b/a)}
+  return t1>Math.max(t0,1e-7)+1e-9};
+ const hidW=P=>OCC.some(S=>inRay(P,E,S.hs));
+ /* pjesët e dukshme / të padukshme të një vije të thyer (në ekran) */
+ function visRuns(ps,novis){const out=[];if(novis||!OCC.length)return [{pts:ps.map(pj),h:false}];
+  for(let i=0;i<ps.length-1;i++){const A=ps[i],B=ps[i+1],a=pj(A),b=pj(B),N=Math.max(4,Math.min(64,Math.round(Math.hypot(b.x-a.x,b.y-a.y)/6)));
+   const g=t=>hidW(lp(A,B,t));let c=g(.5/N),t0=0;const rs=[];
+   for(let j=1;j<N;j++){const tt=(j+.5)/N,h=g(tt);if(h!==c){let lo=(j-.5)/N,hi=tt;for(let k=0;k<12;k++){const md=(lo+hi)/2;if(g(md)===c)lo=md;else hi=md}
+     rs.push([t0,(lo+hi)/2,c]);t0=(lo+hi)/2;c=h}}
+   rs.push([t0,1,c]);
+   for(const [u0,u1,h] of rs){const p1=pj(lp(A,B,u1)),last=out[out.length-1];
+    if(last&&last.h===h&&u0===0)last.pts.push(p1);else out.push({pts:[pj(lp(A,B,u0)),p1],h})}}
+  return out}
+
+ /* ——— kamera dhe projeksioni ——— */
+ const basis=(th,ph)=>{const cp=Math.cos(ph),sp=Math.sin(ph),ct=Math.cos(th),st=Math.sin(th);
+  return {E:{x:cp*st,y:cp*ct,z:sp},R:{x:ct,y:-st,z:0},U:{x:-st*sp,y:-ct*sp,z:cp}}};
+ const pj=p=>{const x=p.x-CEN.x,y=p.y-CEN.y,z=p.z-CEN.z;return {x:SC.x+K*(x*RR.x+y*RR.y+z*RR.z),y:SC.y-K*(x*UU.x+y*UU.y+z*UU.z)}};
+ const dep=p=>(p.x-CEN.x)*E.x+(p.y-CEN.y)*E.y+(p.z-CEN.z)*E.z;
+ /* kuadrimi: shkalla dhe qendra që e mbajnë skenën brenda në orbitë, në plan dhe në ballore */
+ function fit(){if(!FIT.length)return;const top=50,bot=30,side=26,aw=Math.max(60,W-2*side),ah=Math.max(60,H-top-bot);
+  const B=[[0,Math.PI/2],[0,0],...Array.from({length:24},(_,i)=>[i/24*TAU,DEF.ph])].map(([th,ph])=>basis(th,ph));
+  const b=kufi(FIT),c={x:(b.x0+b.x1)/2,y:(b.y0+b.y1)/2,z:(b.z0+b.z1)/2};let k=1e9;
+  for(const V of B){let mx=1e-6,my=1e-6;for(const p of FIT){const q=s3(p,c);mx=Math.max(mx,Math.abs(d3(q,V.R)));my=Math.max(my,Math.abs(d3(q,V.U)))}
+   k=Math.min(k,aw/(2*mx),ah/(2*my))}
+  K0=k;CEN=c;SC={x:W/2,y:top+ah/2};FS=clamp(Math.min(W/560,H/600),.88,1.5)}
+ const kufi=ps=>{const b={x0:1e9,x1:-1e9,y0:1e9,y1:-1e9,z0:1e9,z1:-1e9};
+  for(const p of ps)for(const k of 'xyz'){b[k+0]=Math.min(b[k+0],p[k]);b[k+1]=Math.max(b[k+1],p[k])}return b};
+ function view(v){const to=v==='top'?{th:0,ph:Math.PI/2}:v==='front'?{th:0,ph:0}:DEF;
+  const d=(((to.th-cam.th)%TAU)+3*Math.PI)%TAU-Math.PI;
+  cam.tw={a:{th:cam.th,ph:cam.ph,zoom:cam.zoom},b:{th:cam.th+d,ph:to.ph,zoom:1},t0:performance.now(),d:900};setOrbit(v==='iso')}
+ function setOrbit(on){orbit=on;idle=0;$('orb').setAttribute('aria-pressed',on);need=true}
+
+ /* ——— vizatimi ——— */
+ const FNT=(sz,it)=>it?`italic ${sz}px ${TIMES}`:`bold ${sz}px ${ARIAL}`;
+ const parts=(v,sz)=>v.split(/(_(?:\d+|[a-z]))/).filter(Boolean).map(s=>s[0]==='_'?{t:s.slice(1),z:sz*.72,dy:sz*.3}:{t:s,z:sz,dy:0});
+ function rtext(v,cx,cy,sz,it,col,a){const ps=parts(v,sz);let w=0;for(const p of ps){ctx.font=FNT(p.z,it);p.w=ctx.measureText(p.t).width;w+=p.w}
+  ctx.globalAlpha=a;ctx.setLineDash([]);ctx.textBaseline='middle';ctx.textAlign='left';ctx.lineJoin='round';ctx.lineWidth=3.6;ctx.strokeStyle=PAPER;
+  let x=cx-w/2;for(const p of ps){ctx.font=FNT(p.z,it);ctx.strokeText(p.t,x,cy+p.dy);x+=p.w}
+  ctx.fillStyle=col;x=cx-w/2;for(const p of ps){ctx.font=FNT(p.z,it);ctx.fillText(p.t,x,cy+p.dy);x+=p.w}}
+ const twidth=(v,sz,it)=>{let w=0;for(const p of parts(v,sz)){ctx.font=FNT(p.z,it);w+=ctx.measureText(p.t).width}return w};
+ function partial(ps,u){if(u>=1)return ps;let L=0;const cum=[0];for(let i=1;i<ps.length;i++){L+=l3(s3(ps[i],ps[i-1]));cum.push(L)}
+  const g=L*u,out=[ps[0]];for(let i=1;i<ps.length;i++){if(cum[i]<=g)out.push(ps[i]);else{out.push(lp(ps[i-1],ps[i],(g-cum[i-1])/((cum[i]-cum[i-1])||1)));break}}return out}
+ const wpts=it=>{const ps=it.closed?[...it.ps,it.ps[0]]:it.ps;return it.u<1?partial(ps,it.u):ps};
+ function path(c,ps,close){c.beginPath();c.moveTo(ps[0].x,ps[0].y);for(let i=1;i<ps.length;i++)c.lineTo(ps[i].x,ps[i].y);if(close)c.closePath()}
+ function stroke(ps,col,lw,a,dash){if(ps.length<2||a<=0)return;ctx.globalAlpha=a;ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash(dash||[]);path(ctx,ps);ctx.stroke()}
+ function arrow(a,b,col,al,sz=10){const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);if(L<1.5)return;const ux=dx/L,uy=dy/L;
+  ctx.globalAlpha=al;ctx.fillStyle=col;ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(b.x,b.y);
+  ctx.lineTo(b.x-ux*sz-uy*sz*.36,b.y-uy*sz+ux*sz*.36);ctx.lineTo(b.x-ux*sz+uy*sz*.36,b.y-uy*sz-ux*sz*.36);ctx.closePath();ctx.fill()}
+ const sty=it=>{const cls=it.k.split(' '),c0=cls[0],lw=cls.includes('f')?1.1:LW[c0]||1;
+  return {col:it.u<1?HL:CO[c0]||CO.gr,lw:it.u<1?Math.max(lw,2.2):lw,dash:cls.includes('dt')?[1.2,4.2]:null}};
+ function drawPlane(it,front){const ps=it.ps.map(pj),a=it.al*(front?.42:1),z=it.pl==='z',v0=z?PL.Y0:PL.Z0,v1=z?PL.Y1:PL.Z1;
+  ctx.setLineDash([]);ctx.globalAlpha=a*(front?.55:.92);ctx.fillStyle=z?'#edf3f3':'#f6f2ea';path(ctx,ps,1);ctx.fill();
+  ctx.globalAlpha=a*.6;ctx.strokeStyle=z?'#d4e0e1':'#e6ddcd';ctx.lineWidth=.7;ctx.beginPath();
+  const w=(x,v)=>z?{x,y:v,z:0}:{x,y:0,z:v},seg=(p,q)=>{const A=pj(p),B=pj(q);ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y)};
+  for(let x=PL.X0;x<=PL.X1;x++)seg(w(x,v0),w(x,v1));
+  for(let v=v0;v<=v1;v++)seg(w(PL.X0,v),w(PL.X1,v));
+  ctx.stroke();ctx.globalAlpha=a;ctx.strokeStyle='#b3c2c5';ctx.lineWidth=1;path(ctx,ps,1);ctx.stroke()}
+ function drawSolid(S,a){const fc=FC[S.c]||FC.k1;
+  ox.setTransform(DPR,0,0,DPR,0,0);ox.clearRect(0,0,W,H);ox.lineJoin='round';
+  for(const f of S.fs){if(d3(f.n,E)<=1e-6)continue;const col=mixc(fc[0],fc[1],cl(.12+.88*Math.max(0,d3(f.n,LT))));
+   ox.fillStyle=col;ox.strokeStyle=col;ox.lineWidth=.9;path(ox,f.ps.map(pj),1);ox.fill();ox.stroke()}
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=cl(a*S.al,0,.94);ctx.drawImage(oc,0,0);ctx.restore()}
+ function drawFace(it){const ps=it.ps.map(pj),col=CO[it.c||'gr'];
+  ctx.setLineDash([]);ctx.globalAlpha=it.al*(it.op??.12);ctx.fillStyle=col;path(ctx,ps,1);ctx.fill();
+  ctx.globalAlpha=it.al*.5;ctx.strokeStyle=col;ctx.lineWidth=.9;ctx.stroke()}
+ /* projeksionet në π₁ (′) dhe π₂ (″) */
+ function drawProj(){const P1=p=>({x:p.x,y:p.y,z:0}),P2=p=>({x:p.x,y:0,z:p.z}),col=it=>it.k.startsWith('kb')?CO.kb:'#6d7f85';
+  for(const it of ALL){if(!(it.al>0)||!it.pr)continue;
+   if(it.t==='L'||it.t==='P'){const ps=wpts(it);if(ps.length<2)continue;for(const f of [P1,P2])stroke(ps.map(f).map(pj),col(it),it.k.startsWith('kb')?1.8:1.1,.85*it.al)}
+   else if(it.t==='D'){const A=pj(it.p),B=pj(P1(it.p)),C=pj(P2(it.p)),X=pj({x:it.p.x,y:0,z:0});
+    for(const [a,b,c,w] of [[A,B,CO.kl,.8],[A,C,CO.kl,.8],[B,X,CO.kl,.55],[C,X,CO.kl,.55]])stroke([a,b],c,.9,w*it.al,[1.2,3.5]);
+    for(const q of [B,C]){ctx.globalAlpha=.9*it.al;ctx.setLineDash([]);ctx.beginPath();ctx.arc(q.x,q.y,2.1,0,TAU);ctx.fillStyle=col(it);ctx.fill()}}}}
+ function draw(){
+  const t=time,B=basis(cam.th,cam.ph);E=B.E;RR=B.R;UU=B.U;K=K0*cam.zoom;
+  LT=u3(a3(a3(m3(RR,-.45),m3(UU,.8)),m3(E,.55)));
+  for(const it of ALL){it.u=t<=it.t0?0:cl((t-it.t0)/(it.t1-it.t0));let a=it.t==='T'||it.t==='F'||it.t==='S'?it.u:1;
+   if(it.rest!=null&&t>it.tf)a*=1+(it.rest-1)*cl((t-it.tf)/.6);
+   it.al=it.u>0?a:0}
+  OCC=[];const sols=ALL.filter(it=>it.t==='S'&&it.al>0);for(const it of sols)if(it.u>.25&&it.al>.25)OCC.push(it.s);
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=1;ctx.setLineDash([]);ctx.fillStyle=PAPER;ctx.fillRect(0,0,W,H);ctx.lineCap='round';ctx.lineJoin='round';
+  const planes=ALL.filter(it=>it.pl&&it.al>0),back=pl=>pl.pl==='z'?E.z>=0:E.y>=0;
+  for(const pl of planes)if(back(pl))drawPlane(pl,false);
+  if(prj)drawProj();
+  sols.sort((a,b)=>dep(a.s.cen)-dep(b.s.cen));for(const it of sols)drawSolid(it.s,it.al);
+  const fd=it=>dep(m3(it.ps.reduce(a3,Z3),1/it.ps.length));
+  ALL.filter(it=>it.t==='F'&&!it.pl&&it.al>0).sort((a,b)=>fd(a)-fd(b)).forEach(drawFace);
+  for(const pl of planes)if(!back(pl))drawPlane(pl,true);
+  /* vijat: së pari pjesët e padukshme, pastaj të dukshmet */
+  const segs=[],arrs=[];
+  for(const it of ALL){if(!((it.t==='L'||it.t==='P')&&it.al>0))continue;const ps=wpts(it);if(ps.length<2)continue;const s=sty(it);
+   for(const r of visRuns(ps,it.vis===false))segs.push({pts:r.pts,h:r.h,col:s.col,lw:s.lw,a:it.al,dash:s.dash});
+   if(it.arr)arrs.push([pj(ps[ps.length-2]),pj(ps[ps.length-1]),s.col,it.al])}
+  for(const s of segs)if(s.h)stroke(s.pts,s.col,Math.max(.9,s.lw*.68),s.a*.62,[5,4]);
+  for(const s of segs)if(!s.h)stroke(s.pts,s.col,s.lw,s.a,s.dash);
+  for(const a of arrs)arrow(...a);
+  /* pikat */
+  const DOTS=[];
+  for(const it of ALL){if(!(it.t==='D'&&it.al>0))continue;const q=pj(it.p),h=it.vis!==false&&hidW(it.p),c0=it.k.split(' ')[0],col=it.u<1?HL:CO[c0]||'#2b4149',
+    r=3.3*FS*(.5+.5*it.u),fill=c0==='kb';
+   ctx.globalAlpha=it.al*(h?.5:1);ctx.setLineDash([]);ctx.beginPath();ctx.arc(q.x,q.y,r,0,TAU);ctx.fillStyle=fill?col:c0==='k1'||c0==='kr'?'#badfe2':PAPER;ctx.fill();
+   ctx.lineWidth=fill?1.1:1.4;ctx.strokeStyle=fill?PAPER:col;ctx.stroke();DOTS.push({x:q.x,y:q.y,r})}
+  /* etiketat: vendosje pa mbivendosje */
+  const LB=[];
+  for(const it of ALL){if(!(it.t==='T'&&it.al>0))continue;const q=pj(it.p),h=it.vis!==false&&hidW(it.p),c=it.nga?pj(it.nga):null;
+   const cls=it.k.split(' '),c0=cls[0],sz=(cls.includes('s')?12.5:cls.includes('big')?17:14)*FS,itl=cls.includes('it');
+   LB.push({it,x:q.x,y:q.y,w:twidth(it.v,sz,itl)+3,h:sz*1.12,sz,itl,col:it.u<1?HL:CO[c0]||'#22393f',a:it.al*(h?.72:1),
+    pd:c?Math.atan2(q.y-c.y,q.x-c.x):it.dx==null?-Math.PI/4:Math.atan2(it.dy,it.dx)})}
+  place(LB,DOTS);
+  for(const l of LB)rtext(l.it.v,l.cx,l.cy,l.sz,l.itl,l.col,l.a);
+  ctx.globalAlpha=1}
+ function place(LB,DOTS){const placed=[],obst=DOTS.map(d=>({x0:d.x-d.r-1.5,x1:d.x+d.r+1.5,y0:d.y-d.r-1.5,y1:d.y+d.r+1.5}));
+  for(const l of LB){const it=l.it;let best=null;
+   for(let k=0;k<16;k++){const an=k/16*TAU,dx=Math.cos(an),dy=Math.sin(an);
+    for(const r of [4,10,18]){const ex=Math.abs(dx)*l.w/2+Math.abs(dy)*l.h/2,cx=l.x+dx*(r+ex),cy=l.y+dy*(r+ex),key=k*3+(r>4)+(r>10);
+     const b={x0:cx-l.w/2,x1:cx+l.w/2,y0:cy-l.h/2,y1:cy+l.h/2};let da=Math.abs(an-l.pd)%TAU;if(da>Math.PI)da=TAU-da;
+     let c=da*3+r*.35+(it._lk===key?0:2);for(const o of placed)c+=mbiv(b,o)*.7;for(const o of obst)c+=mbiv(b,o)*.35;
+     if(b.x0<2||b.y0<44||b.x1>W-2||b.y1>H-2)c+=300;if(!best||c<best.c)best={c,b,cx,cy,key}}}
+   l.cx=best.cx;l.cy=best.cy;it._lk=best.key;placed.push(best.b)}}
+
+ /* ——— skena e re: bëhet në çdo ndërrim të vlerave ——— */
+ function pastro(){HP.length=0;ALL.length=0;FIT=[]}
+ function ngarko(th){
+  DEF.th=th;if(pare){cam.th=th;pare=false}                                              /* pamja fillestare; më pas kamera mbetet ku e la përdoruesi */
+  const its=HP.flatMap(h=>h?h.it:[]),ptsOf=it=>it.ps||(it.t==='D'?[it.p]:it.t==='S'?it.s.pts:[]);
+  /* kuadri: gjithë skena; nga elementet ndihmëse vetëm ato që nuk bien shumë larg saj */
+  const kryesore=[Z3,...its.filter(it=>!it.nd).flatMap(ptsOf)],b=kufi(kryesore),m=.45*Math.max(b.x1-b.x0,b.y1-b.y0,b.z1-b.z0);
+  const pts=[...kryesore,...its.filter(it=>it.nd).flatMap(ptsOf).filter(p=>[...'xyz'].every(k=>p[k]>b[k+0]-m&&p[k]<b[k+1]+m))],c=kufi(pts);
+  PL={X0:Math.floor(c.x0)-1,X1:Math.ceil(c.x1)+1,Y0:c.y0<-1e-6?Math.floor(c.y0)-1:0,Y1:Math.ceil(c.y1)+1,Z0:c.z0<-1e-6?Math.floor(c.z0)-1:0,Z1:Math.ceil(c.z1)+1};
+  const {X0,X1,Y0,Y1,Z0,Z1}=PL,q=hap(0),h0=HP[0],n0=h0.it.length;q.r(0);
+  q.F([{x:X0,y:Y0,z:0},{x:X1,y:Y0,z:0},{x:X1,y:Y1,z:0},{x:X0,y:Y1,z:0}],{pl:'z',w:.8});
+  q.F([{x:X0,y:0,z:Z0},{x:X1,y:0,z:Z0},{x:X1,y:0,z:Z1},{x:X0,y:0,z:Z1}],{pl:'y',w:.8,par:1});
+  q.L({x:X0,y:0,z:0},{x:X1+.9,y:0,z:0},'ax',{arr:1,w:1.4});
+  q.L({x:0,y:Y0,z:0},{x:0,y:Y1+.9,z:0},'ax',{arr:1,w:.8});q.L({x:0,y:0,z:Z0},{x:0,y:0,z:Z1+.9},'ax',{arr:1,w:.8,par:1});
+  q.D(Z3,'ax');q.T(Z3,'O','ax',{dx:-1,dy:1});
+  q.T({x:X1+.9,y:0,z:0},'x','ax',{dx:1,dy:.6,vis:false});q.T({x:0,y:Y1+.9,z:0},'y','ax',{dx:-1,dy:.4,vis:false});q.T({x:0,y:0,z:Z1+.9},'z','ax',{dx:1,dy:-.4,vis:false});
+  q.T({x:X1-.8,y:Y1-.7,z:0},'π_1','dm it big',{dx:0,dy:0,vis:false});q.T({x:X1-.8,y:0,z:Z1-.7},'π_2','dm it big',{dx:0,dy:0,vis:false});
+  h0.it.unshift(...h0.it.splice(n0));
+  FIT=[...pts,{x:X1,y:0,z:0},{x:X0+1,y:0,z:0},{x:0,y:Y1,z:0},{x:0,y:0,z:Z1}];
+  /* kohët: elementet e çdo radhe shpërndahen në kohëzgjatjen e së njëjtës radhë në 2-D */
+  const wt=it=>{if(it.w!=null)return it.w;if(it.t==='L'||it.t==='P'){let L=0;const ps=it.closed?[...it.ps,it.ps[0]]:it.ps;for(let i=1;i<ps.length;i++)L+=l3(s3(ps[i],ps[i-1]));return cl(L/9,.25,1.6)}
+   return {F:.6,D:.12,T:.14,S:1}[it.t]??.2};
+  for(let i=0;i<HP.length;i++){const h=HP[i],s=steps[i];if(!h||!s)continue;
+   for(let r=0;r<s.rrt.length;r++){const g=h.it.filter(it=>Math.min(it.r0,s.rrt.length-1)===r);let tt=0,ps=0;
+    for(const it of g){const d=wt(it);it._s=it.par?ps:tt;it._d=d;ps=it._s;tt=Math.max(tt,it._s+d)}
+    const [a,z]=s.rrt[r],k=(z-a)/(tt||1);
+    for(const it of g){it.t0=a+it._s*k;it.t1=it.t0+Math.max(.08,it._d*k);it.tf=s.end;ALL.push(it)}}}
+  fit();need=true}
+
+ /* ——— nisja: një herë e vetme ——— */
+ function fillo(){
+  cv=$('c3');box=$('v3');ctx=cv.getContext('2d');oc=document.createElement('canvas');ox=oc.getContext('2d');
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)orbit=false;
+  const resize=()=>{const r=box.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);DPR=Math.min(2,window.devicePixelRatio||1);
+   cv.width=oc.width=Math.round(W*DPR);cv.height=oc.height=Math.round(H*DPR);fit();need=true};
+  new ResizeObserver(resize).observe(box);resize();
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);PTR.set(e.pointerId,{x:e.clientX,y:e.clientY});drag=true;cam.tw=null});
+  cv.addEventListener('pointermove',e=>{const p=PTR.get(e.pointerId);if(!p)return;
+   if(PTR.size===2){const [a,b]=[...PTR.values()],d0=Math.hypot(a.x-b.x,a.y-b.y);p.x=e.clientX;p.y=e.clientY;const d1=Math.hypot(a.x-b.x,a.y-b.y);
+    if(d0>1)cam.zoom=cl(cam.zoom*d1/d0,.4,5);need=true;return}
+   const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;cam.th-=dx*.008;cam.ph=cl(cam.ph+dy*.008,-.25,Math.PI/2);need=true});
+  const up=e=>{PTR.delete(e.pointerId);if(!PTR.size){drag=null;idle=performance.now()+2500}};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{e.preventDefault();cam.zoom=cl(cam.zoom*Math.exp(-e.deltaY*.0015),.4,5);need=true},{passive:false});
+  cv.addEventListener('dblclick',()=>view('iso'));
+  $('orb').onclick=()=>setOrbit(!orbit);setOrbit(orbit);
+  for(const b of box.querySelectorAll('[data-v]'))b.onclick=()=>view(b.dataset.v);
+  $('prj').onclick=()=>{prj=!prj;$('prj').setAttribute('aria-pressed',prj);need=true};
+  const loop=ts=>{const dt=Math.min(.05,(ts-(lastTs||ts))/1000);lastTs=ts;let mv=false;
+   if(cam.tw){const tw=cam.tw,u=cl((performance.now()-tw.t0)/tw.d),e=ease(u);for(const k of ['th','ph','zoom'])cam[k]=tw.a[k]+(tw.b[k]-tw.a[k])*e;if(u>=1)cam.tw=null;mv=true}
+   else if(orbit&&!drag&&performance.now()>idle){cam.th+=dt*.16;mv=true}
+   if(mv||need){need=false;draw()}requestAnimationFrame(loop)};
+  requestAnimationFrame(loop)}
+ return {hap,poli,pastro,ngarko,fillo,rifresko:()=>{need=true},_cam:cam,_ALL:ALL,_draw:()=>draw()}})();
+
+/* ——— 4) HAPAT — i njëjti ndërtim në fletë (2-D) dhe në hapësirë (3-D) ——— */
+const EMRI_N=['','','','trekëndëshi','katërkëndëshi'];
+function ndertoHapat(G){
+ const {P,h,R,duk,pikat}=G,K=P.K,U=FL.U,fz=FL.fz,O3={x:0,y:0,z:0},RX={x:R.x,y:0,z:0},RY={x:0,y:R.y,z:0},RZ={x:0,y:0,z:R.z};
+ const mes=ps=>m3(ps.reduce(a3,O3),1/ps.length),QB=mes(KU.map(k=>P[k])),QP=mes([...KU.map(k=>P[k]),K]);
+ const nga=(p,c)=>{const d=sub(p,c),l=len(d);return l>1?[d.x/l,d.y/l]:[-.7,-.7]};      /* drejtimi i etiketës: larg qendrës c */
+ const xx=p=>({x:p.x,y:0,z:0}),r1=p=>({x:p.x,y:p.y,z:0}),r2=p=>({x:p.x,y:0,z:p.z});
+ steps=[];M3.pastro();let s,q;
+
+ /* 1 — boshtet x, y, z dhe origjina */
+ {const A=FL.ax,o=pt(0,0),x=pt(A.x1,0),z=pt(0,A.z),y=pt(0,A.y),sh=(p,dx,dy)=>{const a=fz*.95,b=fz*.36;return F([p,{x:p.x-dx*a-dy*b,y:p.y-dy*a+dx*b},{x:p.x-dx*a+dy*b,y:p.y-dy*a-dx*b}],'shig',{sh:.12})};
+  s=st('bosht','Boshtet koordinative','Mbi boshtin x vizatohet projeksioni i dytë (″), nën të projeksioni i parë (′). Origjina O është pika ku takohen boshtet x, y dhe z.');
+  s.v(L(pt(A.x0,0),{x:x.x-fz*.6,y:x.y},'bosht'),sh(x,1,0),T(x,'x','x',[0,-1],{fix:[[x.x-1,x.y-fz*.62,'end']],par:1}),
+   L({x:z.x,y:z.y+fz*.6},{x:y.x,y:y.y-fz*.6},'bosht'),sh(z,0,-1),sh(y,0,1),
+   T(z,'z','x',[1,0],{fix:[[z.x+fz*.65,z.y+fz*.8,'start']],par:1}),T(y,'y','x',[-1,0],{fix:[[y.x-fz*.65,y.y,'end']],par:1}));
+  const shk=[],v=fz*.24;
+  for(let i=Math.ceil(A.x0+.1);i<=A.x1-.7;i++)if(i){const p=pt(i,0);shk.push([{x:p.x,y:p.y-v},{x:p.x,y:p.y+v}])}
+  for(let i=Math.ceil(A.z+.6);i<=A.y-.6;i++)if(i){const p=pt(0,i);shk.push([{x:p.x-v,y:p.y},{x:p.x+v,y:p.y}])}
+  s.v(Z(shk,'shk',{sh:.5}),D(o,'pk o'),T(o,'O','x',[-.8,.6],{par:1}));
+  /* numrat në boshte: nën boshtin x pak majtas vijës së vet, që vijat lidhëse të mos i presin; te y dhe z majtas boshtit */
+  const hn=U>=18?1:U>=10?2:5,dn=fz*.26+2.5,numri=(p,t,dx,dy)=>s.v(T(p,t,'s',[0,1],{fix:[[p.x-dx,p.y+dy,'end'],[p.x+dx,p.y+dy,'start']],par:1,sh:.3}));
+  for(let i=-50;i<=50;i+=hn)if(i){
+   if(i>A.x0+.2&&i<A.x1-.8)numri(pt(i,0),nr(i),dn-1,fz*.98);
+   if(i>A.z+.6&&i<A.y-.6)numri(pt(0,i),nr(Math.abs(i)),dn+1,fz*.29)}
+  const W=FL.W-9,Hh=FL.H-fz*.8;
+  s.v(T(o,'Projeksioni i dytë (″)','pj',[0,0],{par:1,fshih:26,vende:[[W,fz*.95,'end'],[9,fz*.95,'start'],[W,o.y-fz*1.1,'end']]}),
+   T(o,'Projeksioni i parë (′)','pj',[0,0],{par:1,fshih:26,vende:[[W,Hh,'end'],[9,Hh,'start'],[W,o.y+fz*1.3,'end']]}))}
+
+ /* 2 — të dhënat: baza ABC në π₁ dhe kulmi K */
+ s=st('baza','Baza ABC dhe kulmi K',`Baza shtrihet në rrafshin e parë të projeksionit (z = 0), prandaj A″, B″ dhe C″ bien në boshtin x. Kulmi K${kord(K)} është në lartësinë z = ${nr(h)}.`);
+ const zev=[];                                                                       /* brinjët e padukshme: vija e plotë zëvendësohet me viza në hapin 3 */
+ const brinja=(a,b,e,o)=>{const l=L(a,b,'br',o);if(!e)zev.push(l);return l};
+ const kulmi=(p,v,d2)=>{const a=pr1(p),b=pr2(p);s.v(D(b),T(b,v+'″','e',d2,{par:1}),L(b,a,'lidh'),D(a),T(a,v+'′','e',nga(a,pr1(QB)),{par:1}))};
+ for(const k of KU)kulmi(P[k],k,[K.x>=P[k].x?-.6:.6,-.8]);                              /* në anën e lirë të brinjës anësore */
+ s.r().v(KU.map((k,i)=>brinja(pr1(P[k]),pr1(P[KU[(i+1)%3]]),duk.baza[i])));
+ const kx=a=>KU.map(k=>P[k]).reduce((m,p)=>a*p.x>a*m.x?p:m);
+ s.v(L(pr2(kx(-1)),pr2(kx(1)),'br'));s.r();
+ kulmi(K,'K',[.5,-.85]);
+ q=M3.hap(1);
+ for(const k of KU){q.D(P[k],'k1',{pr:1});q.T(P[k],k,'k1',{nga:QP})}
+ q.r(1);KU.forEach((k,i)=>q.L(P[k],P[KU[(i+1)%3]],'k1',{pr:1}));
+ q.r(2).L(r1(K),K,'gr dt',{rest:0,vis:false});q.D(K,'k1',{pr:1});q.T(K,'K','k1',{nga:QP});
+
+ /* 3 — piramida: brinjët anësore takohen në K; dukshmëria */
+ s=st('piramida','Piramida','Brinjët anësore AK, BK dhe CK lidhin pikat e bazës me kulmin K, në të dy projeksionet. Brinjët e padukshme vizatohen me viza.');
+ KU.forEach((k,i)=>s.v(brinja(pr2(P[k]),pr2(K),duk.an[i].para),brinja(pr1(P[k]),pr1(K),duk.an[i].lart,{par:1})));
+ s.r();zev.forEach((l,i)=>{const v=L(l.a,l.b,'br h',{zbeh:1,par:i>0});l.deri=v;s.v(v)});s.rr[s.rr.length-1].min=.9;
+ q=M3.hap(2);for(const k of KU)q.L(P[k],K,'k1',{pr:1});
+ q.r(1).S(M3.poli([KU.map(k=>P[k]),...KU.map((k,i)=>[P[k],P[KU[(i+1)%3]],K])]));
+
+ /* 4 — rrafshi R: pikat në boshte dhe gjurmët. Gjurma zgjatet aq sa duhet për ndërtimin */
+ s=st('rrafshi',`Rrafshi R${kord(R)}`,`R i pret boshtet në R_x = ${nr(R.x)}, R_y = ${nr(R.y)} dhe R_z = ${nr(R.z)}. Gjurma e parë R_1 lidh R_x me R_y, gjurma e dytë R_2 lidh R_x me R_z.`);
+ const zgjat=(b,us)=>{const l=l3(s3(b,RX)),lo=Math.min(0,...us),hi=Math.max(1,...us);return [lq(RX,b,lo<-1e-9?lo-.35/l:0),lq(RX,b,hi>1+1e-9?hi+.35/l:1)]};
+ const perR=k=>[...G.an.map(a=>(a.menyra==='n'?{y:a.M,z:a.N}[k]:a.S)[k]/R[k]),...(k==='y'?pikat.filter(p=>p.lloji==='p').map(p=>p.p.y/R.y):G.KS?[G.KS.z/R.z]:[])];
+ const [r1a,r1b]=zgjat(RY,perR('y')),[r2a,r2b]=zgjat(RZ,perR('z'));
+ const neVije=(a,b,us)=>us.map(u=>lq2(a,b,u)),ngaO=(a,b)=>{const d=unit(sub(b,a)),m=lq2(a,b,.5),o=pt(0,0),nn={x:-d.y,y:d.x},g=(m.x-o.x)*nn.x+(m.y-o.y)*nn.y<0?-1:1;return [nn.x*g,nn.y*g]};
+ const emriVijes=(a,b,v,cls,o)=>T(neVije(a,b,[.5,.42,.58,.34,.66,.26,.74,.18,.82]),v,cls,ngaO(a,b),{par:.7,...o});
+ s.v(D(pr2(RX),'pk r'),T(pr2(RX),'R_x','r',[.6*Math.sign(R.x),.8],{par:1}),D(pr1(RY),'pk r'),T(pr1(RY),'R_y','r',[.85,.6],{par:1}),D(pr2(RZ),'pk r'),T(pr2(RZ),'R_z','r',[.85,-.5],{par:1}));
+ s.r().v(L(pr1(r1a),pr1(r1b),'gj'),emriVijes(pr1(RX),pr1(RY),'R_1','r'));
+ s.r().v(L(pr2(r2a),pr2(r2b),'gj'),emriVijes(pr2(RX),pr2(RZ),'R_2','r'));
+ s.r().rr[3].min=.8;
+ q=M3.hap(3);for(const [p,v] of [[RX,'R_x'],[RY,'R_y'],[RZ,'R_z']]){q.D(p,'kr');q.T(p,v,'kr',{nga:mes([RX,RY,RZ])})}
+ q.r(1).L(r1a,r1b,'kr');q.T(lq(RX,RY,.62),'R_1','kr',{nga:O3});q.r(2).L(r2a,r2b,'kr');q.T(lq(RX,RZ,.62),'R_2','kr',{nga:O3});
+ {/* faqja e R: trekëndëshi RxRyRz; kur prerja bie jashtë tij, shumëkëndëshi që e mbulon edhe atë */
+  const pts=[RX,RY,RZ,...pikat.map(p=>p.p)],e1=m3(s3(RY,RX),1/l3(s3(RY,RX))),N=c3(e1,s3(RZ,RX)),e2=m3(c3(N,e1),1/l3(c3(N,e1)));
+  const uv=pts.map(p=>{const d=s3(p,RX);return {x:d3(d,e1),y:d3(d,e2)}}),hl=mbeshtjella(uv).map(w=>a3(RX,a3(m3(e1,w.x),m3(e2,w.y))));
+  q.r(3).F(hl,{c:'kr',op:.15})}
+
+ /* 5 e tutje — pikat e prerjes, sipas radhës rreth figurës */
+ const qendra1=pikat.length?pr1(mes(pikat.map(p=>p.p))):null,qendra2=pikat.length?pr2(mes(pikat.map(p=>p.p))):null;
+ let epara=true,eparaN=true;                                                          /* epara: ndërtimi i parë me β · eparaN: i pari si në figurë */
+ const pika1=a=>{const c=pr1(a.p);return [a.it=D(c,'pk s'),T(c,a.nr+'′','n',nga(c,qendra1),{par:1})]};
+ const pika2=a=>{const c=pr2(a.p);return [D(c,'pk s'),T(c,a.nr+'″','n',nga(c,qendra2),{par:1})]};
+ for(const g of G.rend){const i=steps.length;q=M3.hap(i);
+  const nrs=g.pikat.map(p=>p.nr),nd={nd:1};
+  if(g.lloji==='a'){ /* ——— mbi një brinjë anësore, me rrafshin ndihmës β ——— */
+   const a=g.pikat[0],{n}=a,k=KU[a.i],p=P[k],b='β_'+a.nr,b0=brP(a.ne,'′'),b2=brP(a.ne,'″'),mbeturi=epara?{}:{deriHapi:i+1},pikaKord=a.nr+kord(a.p,nr2);
+   if(a.menyra==='n'){
+    const {M,N}=a,zs=[0,h,N.z],lo=lq(p,K,Math.min(...zs)/h),hi=lq(p,K,Math.max(...zs)/h+.3/l3(n)),ana=n.x>=0?-1:1;
+    s=st('a'+a.i,`Pika ${a.nr}: rrafshi ndihmës ${b} nëpër ${a.ne}`,eparaN?
+     `${b} kalon nëpër ${a.ne} dhe është normal me rrafshin e dytë të projeksionit: ${b}″ përputhet me ${b2}, kurse ${b}′ është normale me boshtin x. Pika ku ${b}″ e pret R_2 ulet në boshtin x dhe bashkohet me pikën ku ${b}′ e pret R_1. Kjo vijë e prerjes e pret ${b0} në ${a.nr}′, dhe vija lidhëse jep ${a.nr}″.`:
+     `Në të njëjtën mënyrë: ${b}″ mbi ${b2} takon R_2, ${b}′ takon R_1, dhe vija që i bashkon e pret ${b0} në ${a.nr}′. Vija lidhëse jep ${a.nr}″ mbi ${b2}.`,pikaKord);eparaN=false;
+    s.v(L(pr2(lo),pr2(hi),'brez',{par:1,sh:.9,nd:1}),L(pr2(lo),pr2(hi),'beta f',{par:1,sh:.9,nd:1}),T(neVije(pr2(p),pr2(K),[.62,.52,.72,.42,.82]),b+'″','b',[ana*h/l3(n),-Math.abs(n.x)/l3(n)],{...mbeturi,par:.7,nd:1}));
+    s.r().v(D(pr2(N),'pk b',nd),L(pr2(N),bosh(N),'beta',nd),D(bosh(N),'pk b i',nd));
+    s.r().v(L(bosh(p),pr1(M),'beta',nd),T(neVije(bosh(p),pr1(M),[.72,.6,.82,.5,.9]),b+'′','b',[-1,0],{par:.7,...mbeturi,nd:1}),D(pr1(M),'pk b',nd));
+    s.r().v(L(pr1(M),bosh(N),'beta m',nd));
+    s.r().v(pika1(a));s.r().v(L(pr1(a.p),pr2(a.p),'lidh'),pika2(a));
+    const ys=[M.y,p.y,K.y],zl=Math.min(0,N.z),zh=Math.max(h,N.z)+.35,yh=Math.max(...ys)+.5,yl=Math.min(0,...ys)-(Math.min(...ys)<0?.5:0),c=(z,y)=>({...lq(p,K,z/h),y});
+    q.F([c(zl,yl),c(zl,yh),c(zh,yh),c(zh,yl)],{c:'kg',op:.2,rest:0,nd:1});q.L(xx(p),r2(lq(p,K,N.z/h)),'kg',{rest:0,nd:1});q.T(r2(lq(p,K,.8)),b,'kg it',{dx:-1,dy:-.2,rest:0});
+    q.r(1).D(N,'kg',{rest:0,nd:1});q.L(N,xx(N),'kg f',{rest:0,nd:1});
+    q.r(2).L(xx(p),M,'kg',{rest:0,nd:1,par:1});q.D(M,'kg',{rest:0,nd:1});
+    q.r(3).L(M,N,'kg',{rest:0,nd:1});
+    q.r(4).D(a.p,'kb',{pr:1});q.T(a.p,String(a.nr),'kb',{nga:QP});
+    q.r(5).L(a.p,r1(a.p),'kl dt',{rest:0,vis:false});q.L(a.p,r2(a.p),'kl dt',{rest:0,vis:false,par:1})}
+   else{ /* β ∥ R₁ jep një horizontale të R (Hz), β ∥ R₂ jep një frontale */
+    const Hz=a.menyra==='h',{A0,A1,S}=a,drejt=n.x===0&&n.y===0,th=drejt?Math.min(1,a.t+.5/h):1,fund=lq(A0,A1,th),
+     sa=Hz?'″':'′',sb=Hz?'′':'″',Ra=Hz?'R_2':'R_1',Rb=Hz?'R_1':'R_2',v=Hz?'horizontal':'frontal',ip=['i parë','i dytë'];
+    const pse={x:`${a.ne} është normale me boshtin x në projeksionin e dytë, prandaj ${b} merret paralel me gjurmën ${Rb}.`,
+     larg:`Që pikat ndihmëse të mos dalin jashtë fletës, ${b} merret nëpër ${a.ne} paralel me gjurmën ${Rb}.`,
+     afer:`Me rrafshin normal me projeksionin e dytë pikat ndihmëse do të binin gati në të njëjtin vend, prandaj ${b} merret paralel me gjurmën ${Rb}.`,
+     kendi:`Me rrafshin normal me projeksionin e dytë vija e prerjes do të binte gati mbi ${b0}, prandaj ${b} merret paralel me gjurmën ${Rb}.`}[a.arsyeja];
+    s=st('a'+a.i,`Pika ${a.nr}: rrafshi ndihmës ${b} nëpër ${a.ne}`,`${pse} Ai e pret R sipas një ${v}eje: `+
+     (!drejt?`nga pika ku ${b}${sa} takon ${Ra}, projeksioni ${ip[+Hz]} i ${v}es është paralel me boshtin x dhe jep ${a.nr}${sa} mbi ${brP(a.ne,sa)}. Projeksioni ${ip[+!Hz]} është paralel me ${Rb} dhe jep ${a.nr}${sb} mbi ${brP(a.ne,sb)}.`:
+      Hz?`nga pika ku ${b}″ takon R_2 vizatohet paralelja me boshtin x deri te ${b2}, ku del ${a.nr}″. ${a.nr}′ përputhet me ${k}′.`:
+         `${b}′ është paralele me boshtin x dhe takon R_1; prej andej projeksioni i dytë i frontales, paralel me R_2, jep ${a.nr}″ mbi ${b2}. ${a.nr}′ përputhet me ${k}′.`),pikaKord);
+    const ku={},r=e=>{if(s.rr[s.rr.length-1].length)s.r();ku[e]=s.rr.length-1;return s},gjy=(p0,p1,sh,d)=>[L(p0,p1,'beta',nd),T(neVije(p0,p1,[.5,.38,.62,.25,.75]),b+sh,'b',d,{par:.7,...mbeturi,nd:1})];
+    if(Hz)r('g').v(gjy(pr1(p),bosh(A0),'′',ngaO(pr1(p),bosh(A0))),D(bosh(A0),'pk b i',nd));
+    if(!drejt)r('t').v(L((Hz?pr1:pr2)(K),bosh(A1),'beta f',nd),L(bosh(A1),(Hz?pr2:pr1)(A1),'beta f',nd),D((Hz?pr2:pr1)(A1),'pk b i',nd));
+    if(Hz){r('gj').v(gjy(pr2(A0),pr2(fund),'″',[1,0]),D(pr2(S),'pk b',nd));r('v').v(L(pr2(S),pr2(a.p),'beta m',nd),pika2(a));
+     if(!drejt)r('w').v(L(pr2(S),bosh(S),'beta f',nd),L(bosh(S),pr1(a.p),'beta m',nd));r('l').v(L(pr2(a.p),pr1(a.p),'lidh'),pika1(a))}
+    else{r('gj').v(gjy(pr1(A0),pr1(fund),'′',ngaO(pr1(A0),pr1(fund))),D(pr1(S),'pk b',nd));r('v').v(L(pr1(S),pr1(a.p),'beta m',nd),pika1(a));
+     r('w').v(L(pr1(S),bosh(S),'beta f',nd),L(bosh(S),pr2(a.p),'beta m',nd));r('l').v(L(pr1(a.p),pr2(a.p),'lidh'),pika2(a))}
+    /* në hapësirë: rrafshi β zgjatet pak përtej brinjës, në anën e kundërt të gjurmës së vet */
+    const u0=Hz?{x:-R.x/R.y,y:1,z:0}:{x:-R.x/R.z,y:0,z:1},jashte=w=>a3(w,m3(u0,.45/l3(u0)*(Hz&&w.y<0?-1:1))),pj=jashte(p),tj=jashte(lq(p,K,th));
+    q.F([A0,pj,tj,fund],{c:'kg',op:.2,rest:0,nd:1});q.T(lq(p,Hz?A0:A1,.5),b,'kg it',{dx:0,dy:1,rest:0});if(Hz)q.L(pj,A0,'kg',{rest:0,nd:1});
+    if(!drejt)q.r(ku.t).L(K,A1,'kg f',{rest:0,nd:1});
+    q.r(ku.gj).L(A0,fund,'kg',{rest:0,nd:1});q.D(S,'kg',{rest:0,nd:1});
+    q.r(ku.v).L(S,a.p,'kg',{rest:0,nd:1});q.D(a.p,'kb',{pr:1});q.T(a.p,String(a.nr),'kb',{nga:QP});
+    q.r(ku.l).L(a.p,r1(a.p),'kl dt',{rest:0,vis:false});q.L(a.p,r2(a.p),'kl dt',{rest:0,vis:false,par:1})}
+   if(epara)s.ngad=1.7;epara=false}                                                   /* ndërtimi i parë shpjegohet më ngadalë */
+  else if(g.lloji==='k'){ /* ——— R kalon nëpër kulmin K: e tregon horizontalja h e R nëpër K ——— */
+   const a=g.pikat[0],S=G.KS;
+   s=st('k',`Pika ${a.nr} në kulmin K`,`Rrafshi R kalon nëpër kulmin K, prandaj K është kulm edhe i figurës së prerjes. ${S?`Këtë e tregon horizontalja h: h″ nëpër K″ takon R_2, kurse h′ ∥ R_1 kalon nëpër K′. `:''}Pika ${a.nr} përputhet me K.`,a.nr+kord(a.p,nr2));
+   if(S)s.v(L(pr2(S),pr2(K),'beta m',nd),T(neVije(pr2(S),pr2(K),[.5,.35,.65,.2,.8]),'h″','b',[0,-1],{par:.7,nd:1}),D(pr2(S),'pk b',nd),L(pr2(S),bosh(S),'beta f',nd),D(bosh(S),'pk b i',nd),
+     L(bosh(S),pr1(K),'beta m',nd),T(neVije(bosh(S),pr1(K),[.5,.35,.65,.2,.8]),'h′','b',ngaO(bosh(S),pr1(K)),{par:.7,nd:1}));
+   s.r().v(pika2(a),pika1(a));
+   if(S){q.D(S,'kg',{rest:0,nd:1});q.L(S,K,'kg',{rest:0,nd:1});q.T(lq(S,K,.4),'h','kg it',{dx:0,dy:-1,rest:0})}
+   q.r(1).D(a.p,'kb',{pr:1});q.T(a.p,String(a.nr),'kb',{nga:QP})}
+  else{ /* ——— mbi bazën ——— */
+   const sa=g.pikat.length>1,emrat=lista(nrs.map(v=>v+'′')),emrat2=lista(nrs.map(v=>v+'″')),term=g.pikat.map(p=>p.nr+kord(p.p,nr2)).join('  ');
+   const te=k=>lista(g.pikat.filter(p=>!!p.kulm===k).map(p=>p.ne)),pret=[te(true)&&'kalon nëpër '+te(true),te(false)&&'pret '+te(false)].filter(Boolean).join(' dhe ');
+   s=sa?st('p',`Pikat ${lista(nrs)} mbi bazën ABC`,`R e pret edhe bazën. Gjurma R_1 shtrihet në rrafshin e bazës, prandaj aty ku ajo ${pret} dalin ${emrat}. ${emrat2} bien në boshtin x.`,term):
+    st('p',`Pika ${nrs[0]} në kulmin ${g.pikat[0].ne} të bazës`,`Gjurma R_1 kalon nëpër ${g.pikat[0].ne}′, prandaj R e pret brinjën ${g.pikat[0].ne}K pikërisht në ${g.pikat[0].ne}. Pika ${nrs[0]} përputhet me ${g.pikat[0].ne}, në të dy projeksionet.`,term);
+   s.v(g.pikat.map(p=>pika1(p)));s.r().v(g.pikat.map(p=>[L(pr1(p.p),pr2(p.p),'lidh'),pika2(p)]));
+   for(const p of g.pikat){q.D(p.p,'kb',{pr:1});q.T(p.p,String(p.nr),'kb',{nga:QP})}}}
+
+ /* hapi i fundit — figura e prerjes me vijëzim, ose njoftimi se prerje nuk ka */
+ if(pikat.length){const N=pikat.length,emri=pikat.map(p=>p.nr).join('-');q=M3.hap(steps.length);
+  s=st('prerja',`Figura e prerjes ${emri}`,`Pikat që shtrihen në të njëjtën faqe të piramidës bashkohen me radhë, në të dy projeksionet. Prerja e piramidës me rrafshin R është ${EMRI_N[N]} ${emri}.`,pikat.map(p=>p.nr+kord(p.p,nr2)).join('  '));
+  pikat.forEach((a,i)=>{const b=pikat[(i+1)%N];s.v(L(pr1(a.p),pr1(b.p),'pr'),L(pr2(a.p),pr2(b.p),'pr',{par:1}))});
+  const f1=pikat.map(a=>pr1(a.p)),f2=pikat.map(a=>pr2(a.p)),kv=kendiVijezimit([f1,f2]),hv=Math.max(6,Math.min(.24*U,fz*.72)),v1=vijezo(f1,hv,kv),v2=vijezo(f2,hv,kv);
+  s.r().v(F(f1,'sek'),F(f2,'sek',{par:1}),Z(v1,'vz',{par:1}),Z(v2,'vz',{par:1}));
+  q.P(pikat.map(a=>a.p),'kb',{closed:1,pr:1});
+  q.r(1).F(pikat.map(a=>a.p),{c:'kb',op:.3});
+  /* i njëjti vijëzim në hapësirë: çdo vijë e projeksionit të parë ngrihet në rrafshin R */
+  const ngrit=w=>{const x=(w.x-FL.ox)/U,y=(w.y-FL.oy)/U;return {x,y,z:R.z*(1-x/R.x-y/R.y)}};
+  for(const [a,b] of v1)q.L(ngrit(a),ngrit(b),'kb f',{par:1,w:.6,vis:false})}
+ else{const k=G.prek&&G.prek.map(p=>p.ne).sort();
+  s=st('jashte',k?'R vetëm e prek piramidën':'R nuk e pret piramidën',k?`Rrafshi R ka të përbashkët me piramidën vetëm ${k.length>1?'brinjën':'pikën'} ${k.join('')}, prandaj nuk ka figurë prerjeje. Ndërro vlerat e rrafshit R ose të piramidës.`:
+   'Të gjitha kulmet e piramidës janë në të njëjtën anë të rrafshit R, prandaj nuk ka figurë prerjeje. Ndërro vlerat e rrafshit R ose të piramidës.');s.rr[0].min=1.5}}
+
+/* mbështjella konvekse në rrafsh */
+function mbeshtjella(P){const p=[...P].sort((a,b)=>a.x-b.x||a.y-b.y),kr=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x);
+ const gj=ps=>{const o=[];for(const q of ps){while(o.length>1&&kr(o[o.length-2],o[o.length-1],q)<=1e-9)o.pop();o.push(q)}o.pop();return o};
+ return [...gj(p),...gj([...p].reverse())]}
+
+/* ——— 5) VLERAT — tabela, rrëshqitësi dhe mesazhet ——— */
+const kopje=v=>JSON.parse(JSON.stringify(v));
+let V=kopje(FILLIMI),G=null,zgj='R.x';
+const merr=(v,f)=>{const [k,x]=f.split('.');return v[k][x]},vure=(v,f,w)=>{const [k,x]=f.split('.'),u=kopje(v);u[k][x]=w;return u};
+const emriF=f=>f[0]==='R'?'R_'+f[2]:`${f[2]} e ${f[0]==='K'?'kulmit':'pikës'} ${f[0]}`;
+const FUSHAT=['A.x','A.y','B.x','B.y','C.x','C.y','K.x','K.y','K.z','R.x','R.y','R.z'];
+/* pse një vlerë nuk pranohet; null = në rregull */
+function gabimi(v,f){const w=merr(v,f);
+ if(!Number.isFinite(w))return 'Shkruaj një numër, p.sh. 5 ose 5,5.';
+ if(f[0]==='R'&&w===0)return `${emriF(f)} nuk mund të jetë 0: rrafshi R duhet ta presë boshtin ${f[2]} jashtë origjinës.`;
+ if(f==='K.z'&&w<=0)return 'z e kulmit K duhet të jetë më e madhe se 0, që piramida të ketë lartësi.';
+ if(Math.abs(w)>KUFI)return `Shkruaj një vlerë nga ${f==='K.z'?'0,5':nr(-KUFI)} deri në ${KUFI} cm.`;
+ if(Math.abs(siperfaqja(v))<1e-6)return 'A, B dhe C bien në të njëjtën drejtëz, prandaj nuk formojnë bazë. Ndërro njërën prej tyre.';
+ return null}
+/* intervali i rrëshqitësit: vlerat negative hapen kur vlera është negative; te R kapërcehet 0 */
+function kufijte(f){const neg=merr(V,f)<0;return [neg?-KUFI:f==='K.z'||f[0]==='R'?HAPI:0,neg&&f[0]==='R'?-HAPI:KUFI]}
+const shkruajF=w=>String(Math.round(w*1000)/1000).replace('.',','),lexo=t=>{const s=t.trim().replace(',','.').replace('−','-');return /^-?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN};
+const fusha=f=>document.querySelector(`[data-f="${f}"]`);
+
+/* gabimi i fundit: fusha me tekst të papranuar mbetet e shënuar derisa të shkruhet një vlerë e saktë */
+let gab=null,neShkrim=null,pritje=0,shkruhet=0,nisja={f:'',w:0,t:''};    /* nisja: vlera para numrit që po shkruhet dhe teksti deri tani */
+function mesazhi(t='',lloji=''){const m=$('mesazhi');m.innerHTML=html(t);m.className='mesazhi '+lloji}
+function pasqyro(){ /* tabela, rrëshqitësi dhe mesazhi sipas vlerave V; fusha ku po shkruhet nuk preket */
+ for(const f of FUSHAT){const n=fusha(f),g=gab&&gab.f===f;if(!g&&f!==neShkrim)n.value=shkruajF(merr(V,f));
+  g?n.setAttribute('aria-invalid','true'):n.removeAttribute('aria-invalid');n.classList.toggle('zgj',f===zgj)}
+ const w=merr(V,zgj),[lo,hi]=kufijte(zgj),r=$('rr');r.min=lo;r.max=hi;r.value=w;
+ r.setAttribute('aria-label',emriF(zgj).replace('_',''));$('rrEmri').innerHTML=html(emriF(zgj)+' = '+nr(w));$('rrLo').textContent=nr(lo);$('rrHi').textContent=nr(hi);
+ $('rifillo').disabled=!gab&&JSON.stringify(V)===JSON.stringify(FILLIMI);
+ if(gab)mesazhi(gab.t,'gabim');
+ else if(G&&!G.pikat.length)mesazhi(G.prek?'Me këto vlera rrafshi R vetëm e prek piramidën, prandaj nuk ka figurë prerjeje.':'Me këto vlera rrafshi R nuk e pret piramidën, prandaj nuk ka figurë prerjeje.','lajm');
+ else mesazhi()}
+/* ndërrimi i një vlere: kur nuk pranohet, mbetet vizatimi i fundit i saktë. Një numër në mes të shkrimit (2 nga 20) nuk llogaritet */
+const vendos=v=>{V=v;cancelAnimationFrame(pritje);pritje=requestAnimationFrame(rindert)};
+function provo(f,w,ngaFusha){const v=vure(V,f,w),t=gabimi(v,f);clearTimeout(shkruhet);
+ if(t){if(ngaFusha){gab={f,t};if(nisja.f===f&&merr(V,f)!==nisja.w)vendos(vure(V,f,nisja.w));pasqyro()}return false}
+ gab=null;if(!neShkrim)nisja={f,w,t:shkruajF(w)};
+ if(merr(V,f)===w)pasqyro();else vendos(v);
+ return true}
+/* vlera tjetër në rrjetën 0,5; kapërcehen 0 te R dhe vlera ku A, B, C do të binin në një drejtëz */
+function hapo(f,d){const w=merr(V,f);let u=d>0?Math.floor(w/HAPI+1e-6)*HAPI+HAPI:Math.ceil(w/HAPI-1e-6)*HAPI-HAPI;
+ if((u===0&&f[0]==='R')||(/^[ABC]/.test(f)&&Math.abs(siperfaqja(vure(V,f,u)))<1e-6))u+=d*HAPI;
+ neShkrim=null;provo(f,u)}
+
+function lidhVlerat(){
+ for(const f of FUSHAT){const n=fusha(f);n.inputMode='decimal';n.autocomplete='off';
+  n.addEventListener('focus',()=>{zgj=f;nisja={f,w:merr(V,f),t:n.value.trim()};pasqyro();n.select()});
+  n.addEventListener('input',()=>{neShkrim=f;clearTimeout(shkruhet);const t=n.value.trim(),t0=nisja.t;                  /* prit pak: shkrimi mund të vazhdojë */
+   if(!t||!(t.startsWith(t0)||t0.startsWith(t)))nisja.w=merr(V,f);nisja.t=t;
+   if(t&&!/^[-−]$|[.,]$/.test(t))shkruhet=setTimeout(()=>provo(f,lexo(t),true),300)});
+  n.addEventListener('change',()=>{neShkrim=null;provo(f,lexo(n.value),true)});
+  n.addEventListener('keydown',e=>{
+   if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();hapo(f,e.key==='ArrowUp'?1:-1)}
+   else if(e.key==='Escape'){clearTimeout(shkruhet);neShkrim=gab=null;if(merr(V,f)!==nisja.w)vendos(vure(V,f,nisja.w));pasqyro();n.select()}
+   else if(e.key==='Enter'){neShkrim=null;if(provo(f,lexo(n.value),true))fusha(FUSHAT[(FUSHAT.indexOf(f)+1)%FUSHAT.length]).focus()}})}
+ /* kur rrëshqitësi kalon mbi një vlerë të papranuar, del arsyeja; pas lëshimit ai kthehet te vlera e vizatuar */
+ $('rr').addEventListener('input',e=>{neShkrim=null;const w=+e.target.value;if(!provo(zgj,w))mesazhi(gabimi(vure(V,zgj,w),zgj),'gabim')});
+ $('rr').addEventListener('change',()=>{if(+$('rr').value!==merr(V,zgj))pasqyro()});
+ $('rrM').onclick=()=>hapo(zgj,-1);$('rrP').onclick=()=>hapo(zgj,1);
+ $('rifillo').onclick=()=>{clearTimeout(shkruhet);V=kopje(FILLIMI);gab=neShkrim=null;rindert()}}
+
+/* tabela e pikave të prerjes: çdo rresht shfaqet kur pika gjendet në animacion */
+function tabelaPikave(){const t=$('pikat');t.replaceChildren();$('pikatT').hidden=!G.pikat.length;
+ for(const p of G.pikat){const r=document.createElement('div');r.className='rr';r.innerHTML=`<b>${p.nr}</b>`+['x','y','z'].map(k=>`<span>${nr2(p.p[k])}</span>`).join('');t.append(r);p.rr=r;p.duk=null}}
+
+/* ——— 6) RINDËRTIMI DHE LUAJTJA ——— */
+let luajtur=false,teksti0=-1,tekstiP=0;
+/* këndi fillestar i pamjes 3-D (edhe i butonit «3-D»): ai ku as piramida, as rrafshi R dhe prerja nuk shihen nga tehu
+   dhe ku pikat nuk bien njëra mbi tjetrën */
+function kendi3D(G){
+ const {P,R}=G,n=m3({x:1/R.x,y:1/R.y,z:1/R.z},1/l3({x:1/R.x,y:1/R.y,z:1/R.z})),sp=Math.sin(.42),cp=Math.cos(.42),V=Object.values(P),X=[...V,...G.pikat.map(q=>q.p)];
+ const siper=ps=>{const h=mbeshtjella(ps);return Math.abs(h.reduce((s,p,i)=>{const q=h[(i+1)%h.length];return s+p.x*q.y-q.x*p.y},0))/2};
+ const v=[-.8,.8,-.55,.55,-.3,.3,-1.05,1.05].map(th=>{const c=Math.cos(th),s=Math.sin(th),pr=p=>({x:c*p.x-s*p.y,y:-s*sp*p.x-c*sp*p.y+cp*p.z}),q=X.map(pr);let d=1e9;
+  q.forEach((a,i)=>q.forEach((b,j)=>{if(j<i&&l3(s3(X[i],X[j]))>.4)d=Math.min(d,Math.hypot(a.x-b.x,a.y-b.y))}));
+  return {th,r:Math.abs(n.x*cp*s+n.y*cp*c+n.z*sp),a:siper(V.map(pr)),d}}),am=Math.max(...v.map(w=>w.a)),dm=Math.max(...v.map(w=>w.d));
+ let m=null;v.forEach((w,i)=>{const c=1.2*Math.min(1,w.r/.35)+w.a/am+.8*Math.min(1,w.d/(.6*dm))-i*.02;if(!m||c>m.c)m={c,th:w.th}});return m.th}
+/* gjithçka nga e para, me vlerat e reja ose me madhësinë e re të fletës; animacioni mbetet te hapi ku ishte */
+function rindert(){
+ const s0=steps[cur],ku=s0?{key:s0.key,i:cur,fund:cur===steps.length-1&&time>=dur-1e-3,u:clamp((time-s0.start)/(s0.end-s0.start))}:{fund:true};
+ G=gjeo(V);pershtat(G);ndertoHapat(G);instalo();M3.ngarko(kendi3D(G));tabelaPikave();
+ if(ku.fund){cur=steps.length-1;time=dur}
+ else{let i=steps.findIndex(s=>s.key===ku.key);if(i<0)i=Math.min(ku.i,steps.length-1);cur=i;time=steps[i].start+ku.u*(steps[i].end-steps[i].start)}
+ window.__chapters=steps.map(s=>({start:s.start,end:s.end,kind:''}));
+ pasqyro();if(teksti0===-1)matTekstin();else{clearTimeout(tekstiP);tekstiP=setTimeout(()=>{matTekstin();teksti0=-2;render()},180)}
+ teksti0=-2;render()}
+/* lartësia e tekstit caktohet nga hapi më i gjatë, që vizatimi të mos lëvizë nga hapi në hap */
+function vureTekstin(s,i){$('stepno').textContent=`Hapi ${i+1} nga ${steps.length}`;$('captitle').innerHTML=html(s.titulli);$('capterm').textContent=s.term.replace(/ {2}/g,'   ');$('captext').innerHTML=html(s.teksti)}
+function matTekstin(){const t=$('teksti');t.style.minHeight='';let m=0;steps.forEach((s,i)=>{vureTekstin(s,i);m=Math.max(m,t.offsetHeight)});t.style.minHeight=m+'px'}
+function render(){
+ vizatoFleten();M3.rifresko();
+ for(const p of G.pikat){const d=time>=p.it.start+p.it.dur;if(d!==p.duk){p.duk=d;p.rr.classList.toggle('pa',!d)}}
+ if(teksti0!==cur){teksti0=cur;vureTekstin(steps[cur],cur)}
+ $('tl').value=Math.round(time/dur*1000);$('tl').setAttribute('aria-valuetext',`Hapi ${cur+1} nga ${steps.length}`);
+ $('play').textContent=playing?'Ⅱ Ndalo':time>=dur-.001&&luajtur?'↻ Riluaj':'▶ Luaj';
+ $('prev').disabled=cur===0;$('next').disabled=cur===steps.length-1&&time>=dur-.001}
+const at=t=>{for(let i=0;i<steps.length;i++)if(t<steps[i].end-1e-6)return i;return steps.length-1};
+const go=i=>{playing=false;cur=clamp(i,0,steps.length-1);time=steps[cur].end;render()};
+$('restart').onclick=()=>{cur=0;time=0;playing=false;render()};
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);$('end').onclick=()=>go(steps.length-1);
+$('play').onclick=()=>{luajtur=true;if(playing)playing=false;else{if(time>=dur-.001){cur=0;time=0}playing=true}render()};
+$('speed').onchange=e=>speed=+e.target.value;
+$('tl').oninput=e=>{playing=false;time=+e.target.value/1000*dur;cur=at(time);render()};
+addEventListener('keydown',e=>{if(e.target.closest('input,select,button'))return;if(e.code==='Space'){e.preventDefault();$('play').click()}else if(e.key==='ArrowLeft')go(cur-1);else if(e.key==='ArrowRight')go(cur+1)});
+function tick(ts){const dt=Math.min(.08,(ts-(last||ts))/1000);last=ts;
+ if(playing){time=Math.min(dur,time+dt*speed);cur=at(time);if(time>=dur-1e-5)playing=false;render()}
+ requestAnimationFrame(tick)}
+/* ndarësi ndërmjet fletës dhe pamjes 3-D */
+{const f=$('fusha'),gut=$('gut');let gd=false;
+ const cakto=u=>{u=clamp(u,.25,.75);f.style.setProperty('--a',u+'fr');f.style.setProperty('--b',(1-u)+'fr');gut.setAttribute('aria-valuenow',Math.round(u*100))};
+ const ana=x=>{const a=$('fleta').getBoundingClientRect(),b=$('v3').getBoundingClientRect();return (x-a.left)/(b.right-a.left)};
+ gut.addEventListener('pointerdown',e=>{gut.setPointerCapture(e.pointerId);gd=true});
+ gut.addEventListener('pointermove',e=>{if(gd)cakto(ana(e.clientX))});
+ for(const l of ['pointerup','pointercancel'])gut.addEventListener(l,()=>gd=false);
+ gut.addEventListener('dblclick',()=>{f.style.removeProperty('--a');f.style.removeProperty('--b');gut.setAttribute('aria-valuenow',50)});
+ gut.addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();e.stopPropagation();cakto(ana($('fleta').getBoundingClientRect().right+(e.key==='ArrowLeft'?-40:40)))})}
+
+lidhVlerat();M3.fillo();rindert();
+/* kur ndërron madhësia e fletës, vizatimi përshtatet */
+{let w=FL.W,h=FL.H,p=0;new ResizeObserver(()=>{const r=$('fleta').getBoundingClientRect();if(Math.abs(r.width-w)<1&&Math.abs(r.height-h)<1)return;w=r.width;h=r.height;cancelAnimationFrame(p);p=requestAnimationFrame(rindert)}).observe($('fleta'))}
+requestAnimationFrame(tick);
+/* për mjetet e webfaqes (tools/nxirr-hapat.py) */
+window.__seek=t=>{playing=false;time=clamp(t,0,dur);cur=at(time);render()};window.__pause=()=>{playing=false;render()};
+</script>
+</body>
+</html>
