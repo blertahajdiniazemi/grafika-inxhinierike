@@ -7,7 +7,7 @@ Testi me shfletues (opsional – kërkon Playwright: pip install playwright && p
 
 Nëse nuk jepet URL, skripti e nis vetë një server lokal nën nënadresën /grafika-inxhinierike/
 (siç publikohet në GitHub Pages) dhe kontrollon:
- - ballinën: 79 kartela; klikimi i secilës hap drejtpërdrejt animacionin përkatës (pa faqe ndërmjetëse);
+ - ballinën: 83 kartela; klikimi i secilës hap drejtpërdrejt animacionin përkatës (pa faqe ndërmjetëse);
    butonat e kategorive filtrojnë grupet brenda ballinës;
  - çdo animacion: ngarkohet pa gabime JavaScript; «← Kthehu te ballina» hap ballinën te kartela e vet
    (e dukshme në ekran); «← Paraprake» dhe «Në vijim →» hapin animacionin e duhur;
