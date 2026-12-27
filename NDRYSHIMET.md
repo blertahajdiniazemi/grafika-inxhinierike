@@ -1,5 +1,17 @@
 # Përmbledhja e ndryshimeve dhe e përmirësimeve
 
+## Versioni 2.10 – Gjeometria Deskriptive: shtatë nënseksione (27 dhjetor 2026)
+
+- **Shtatë nënseksione** te Gjeometria Deskriptive, njësoj si te Vizatimi Teknik: *Projeksionet e pikës dhe të drejtëzës*
+  (I.1–I.3), *Projeksionet dhe gjurmët e rrafshit* (II.1–II.3), *Transformimi dhe rrotullimi* (III.1–III.3), *Problemet
+  metrike: largësitë dhe këndet* (IV.1–IV.4), *Ndërhyrja e trupave* (V.1–V.3), *Paraqitja aksonometrike* (VI.1–VI.10) dhe
+  *Zhvillimi i sipërfaqeve të trupave* (VII.1–VII.11). Në katalog grupi mori cilësimin `"nenseksione": true`, kurse
+  njësitë «Ushtrimi I» … «Java VIII» morën këta tituj.
+- Animacionet, miniaturat, numrat, renditja dhe adresat nuk ndryshuan; ballina ka ende 83 kartela, 37 prej tyre te
+  Gjeometria Deskriptive.
+
+---
+
 ## Versioni 2.9 – versionet e reja të animacioneve I.1 dhe I.2 (27 dhjetor 2026)
 
 - **I.1** (`animacione/GI-DK-I-01.html`) dhe **I.2** (`animacione/GI-DK-I-02.html`) u zëvendësuan me versionet e reja të

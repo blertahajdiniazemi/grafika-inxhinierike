@@ -356,13 +356,14 @@
    "emri": "Gjeometria Deskriptive",
    "vetem_numri": true,
    "pa_emra": true,
+   "nenseksione": true,
    "burimet": [
     "Detyrat seminarike nga Gjeometria deskriptive (Universiteti i Prishtinës, Fakulteti i Inxhinierisë Mekanike; arsimtarët e lëndës: Prof. dr. Musli Bajraktari, Prof. Ass. Ilir Doçi; asistentët: Mr. sc. Shpetim Lajqi, MSc. Riad Ramadani; Prishtinë, dhjetor 2009)",
     "Ligjëratat e lëndës Grafika Inxhinierike / Gjeometria deskriptive (Universiteti i Prishtinës, Fakulteti i Inxhinierisë Mekanike)"
    ],
    "njesite": [
     {
-     "emri": "Ushtrimi I",
+     "emri": "Projeksionet e pikës dhe të drejtëzës",
      "detyrat": [
       {
        "numri": "I.1",
@@ -388,7 +389,7 @@
      ]
     },
     {
-     "emri": "Ushtrimi II",
+     "emri": "Projeksionet dhe gjurmët e rrafshit",
      "detyrat": [
       {
        "numri": "II.1",
@@ -414,7 +415,7 @@
      ]
     },
     {
-     "emri": "Ushtrimi III",
+     "emri": "Transformimi dhe rrotullimi",
      "detyrat": [
       {
        "numri": "III.1",
@@ -440,7 +441,7 @@
      ]
     },
     {
-     "emri": "Ushtrimi IV",
+     "emri": "Problemet metrike: largësitë dhe këndet",
      "detyrat": [
       {
        "numri": "IV.1",
@@ -473,7 +474,7 @@
      ]
     },
     {
-     "emri": "Ushtrimi V",
+     "emri": "Ndërhyrja e trupave",
      "detyrat": [
       {
        "numri": "V.1",
@@ -499,7 +500,7 @@
      ]
     },
     {
-     "emri": "Ushtrimi VI",
+     "emri": "Paraqitja aksonometrike",
      "detyrat": [
       {
        "numri": "VI.1",
@@ -574,7 +575,7 @@
      ]
     },
     {
-     "emri": "Java VIII",
+     "emri": "Zhvillimi i sipërfaqeve të trupave",
      "detyrat": [
       {
        "numri": "VII.1",

@@ -87,7 +87,7 @@ def kartela(d, kat, nj):
 
 def grupi(kat):
     """Një grup i galerisë për secilën kategori, me titullin e vet; çdo grup fillon në rresht të ri.
-    Kategoria me "nenseksione": true (Vizatimi Teknik) i shfaq njësitë si nënseksione, secilën me titullin dhe rrjetën e vet."""
+    Kategoria me "nenseksione": true (sot të dy grupet) i shfaq njësitë si nënseksione, secilën me titullin dhe rrjetën e vet."""
     def rrjeta(njesite):
         return '  <ul class="rezultatet">' + ''.join(kartela(d, kat, n) for n in njesite for d in n['detyrat']) + '</ul>\n'
     if kat.get('nenseksione'):
