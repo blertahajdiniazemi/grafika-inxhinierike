@@ -654,6 +654,39 @@
        "hapa": 21
       }
      ]
+    },
+    {
+     "emri": "Prerja e trupave",
+     "detyrat": [
+      {
+       "numri": "VIII.1",
+       "emri": "Prerja e prizmës me rrafshin R",
+       "miniatura": "libri/GD/thumb/viii-01.jpg",
+       "animacioni": "animacione/GD-VIII-01.html",
+       "hapa": 9
+      },
+      {
+       "numri": "VIII.2",
+       "emri": "Prerja e piramidës me rrafshin R",
+       "miniatura": "libri/GD/thumb/viii-02.jpg",
+       "animacioni": "animacione/GD-VIII-02.html",
+       "hapa": 8
+      },
+      {
+       "numri": "VIII.3",
+       "emri": "Prerja e cilindrit me rrafshin R",
+       "miniatura": "libri/GD/thumb/viii-03.jpg",
+       "animacioni": "animacione/GD-VIII-03.html",
+       "hapa": 9
+      },
+      {
+       "numri": "VIII.4",
+       "emri": "Prerja e konit me rrafshin R dhe madhësia reale",
+       "miniatura": "libri/GD/thumb/viii-04.jpg",
+       "animacioni": "animacione/GD-VIII-04.html",
+       "hapa": 10
+      }
+     ]
     }
    ]
   }
