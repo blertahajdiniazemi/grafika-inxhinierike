@@ -1,5 +1,20 @@
 # Përmbledhja e ndryshimeve dhe e përmirësimeve
 
+## Versioni 2.14 – Paraqitja aksonometrike: VI.11, VI.12 dhe VI.13 (29 dhjetor 2026)
+
+- **Animacionet e reja** pas VI.10: `GD-VI-11.html` (fajlli i dërguar `A.html`, 34 hapa), `GD-VI-12.html` (`B.html`,
+  58 hapa) dhe `GD-VI-13.html` (`C.html`, 57 hapa). Gjeometria dhe radha e hapave nuk ndryshuan.
+- **Numrat dhe navigimi.** «Ushtrimi 1», «Ushtrimi 2» dhe «Ushtrimi 3» u zëvendësuan me numrat e galerisë; VI.13 mori
+  shiritin e navigimit, që nuk e kishte. Te VI.10 butoni «Në vijim» çon te VI.11, te VII.1 «Paraprake» çon te VI.13.
+- **VI.11:** shkronjat L, H, C dhe C₁ u zhvendosën, sepse binin mbi vijat e ndërtimit.
+- **VI.12:** kuota e kuqe «3*» te projeksioni i tretë u shkrua «(3)», si kuotë ndihmëse.
+- **VI.13:** trupi i përfunduar i ruan ngjyrat e faqeve, me brinjë blu dhe kulme të shënuara si te animacionet e tjera;
+  u hoq shënimi «(17p)».
+- **Miniaturat** `aksonometria-11-thumb.jpg` … `aksonometria-13-thumb.jpg`, 960 × 600 px, u vizatuan nga vetë animacionet.
+- **Gjithsej 90 animacione:** 46 te Vizatimi Teknik dhe 44 te Gjeometria Deskriptive.
+
+---
+
 ## Versioni 2.13 – nënseksioni «Prerja e trupave», VIII.1–VIII.4 (27 dhjetor 2026)
 
 - **Nënseksion i ri** në fund të Gjeometrisë Deskriptive, pas «Zhvillimi i sipërfaqeve të trupave»: *Prerja e trupave*
