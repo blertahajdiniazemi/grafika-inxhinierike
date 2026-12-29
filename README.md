@@ -1,13 +1,13 @@
 # Grafika Inxhinierike – platformë mësimore interaktive
 
-Webfaqe statike (HTML, CSS, JavaScript – pa backend) me **87 animacione interaktive** për lëndën
+Webfaqe statike (HTML, CSS, JavaScript – pa backend) me **90 animacione interaktive** për lëndën
 *Grafika Inxhinierike* (Universiteti i Prishtinës, Fakulteti i Inxhinierisë Mekanike). Publikohet me
 GitHub Pages.
 
 | Grupi në ballinë | Përmbajtja | Animacione |
 |---|---|---|
 | **Vizatimi Teknik** | Nënseksioni *Ndërtimi i projeksioneve* – detyrat III.1–III.44 (44); nënseksioni *Dimensionimi konstruktiv* – I.1 dhe I.2 (2) | 46 (`GI-III-01` … `GI-III-44`, `GI-DK-I-01`, `GI-DK-I-02`) |
-| **Gjeometria Deskriptive** | Tetë nënseksione: *Projeksionet e pikës dhe të drejtëzës* – I.1–I.3 (3); *Projeksionet dhe gjurmët e rrafshit* – II.1–II.3 (3); *Transformimi dhe rrotullimi* – III.1–III.3 (3); *Problemet metrike: largësitë dhe këndet* – IV.1–IV.4 (4); *Ndërhyrja e trupave* – V.1–V.3 (3); *Paraqitja aksonometrike* – VI.1–VI.10 (10); *Zhvillimi i sipërfaqeve të trupave* (ligjëratat e Javës VIII) – VII.1–VII.11 (11); *Prerja e trupave* – VIII.1–VIII.4 (4) | 41 (`GD-I-01` … `GD-VI-10`, `ZH-00` … `ZH-10`, `GD-VIII-01` … `GD-VIII-04`) |
+| **Gjeometria Deskriptive** | Tetë nënseksione: *Projeksionet e pikës dhe të drejtëzës* – I.1–I.3 (3); *Projeksionet dhe gjurmët e rrafshit* – II.1–II.3 (3); *Transformimi dhe rrotullimi* – III.1–III.3 (3); *Problemet metrike: largësitë dhe këndet* – IV.1–IV.4 (4); *Ndërhyrja e trupave* – V.1–V.3 (3); *Paraqitja aksonometrike* – VI.1–VI.13 (13); *Zhvillimi i sipërfaqeve të trupave* (ligjëratat e Javës VIII) – VII.1–VII.11 (11); *Prerja e trupave* – VIII.1–VIII.4 (4) | 44 (`GD-I-01` … `GD-VI-13`, `ZH-00` … `ZH-10`, `GD-VIII-01` … `GD-VIII-04`) |
 
 Nën figurat e të dy grupeve shfaqet vetëm numri i detyrës (III.1 … te Vizatimi Teknik, I.1 … VII.11 te Gjeometria
 Deskriptive). Te Gjeometria Deskriptive kanë vetëm numrin edhe titulli i dritares së shfletuesit dhe teksti që del
@@ -18,7 +18,7 @@ mbi butonat «Paraprake / Në vijim».
 
 - **← Kthehu te ballina** – hap `index.html#<ID>`: ballina shfaqet te kartela e po asaj detyre, e theksuar;
 - **← Paraprake: …** dhe **Në vijim: … →** – animacioni i mëparshëm / i radhës brenda të njëjtit grup, sipas
-  renditjes në galeri (te Gjeometria Deskriptive pas detyrës VI.10 vjen VII.1). Detyra e parë e grupit
+  renditjes në galeri (te Gjeometria Deskriptive pas detyrës VI.13 vjen VII.1). Detyra e parë e grupit
   nuk ka «Paraprake», e fundit nuk ka «Në vijim».
 
 Autorja e animacioneve dhe e webfaqes: **Blerta Hajdini Azemi**.
@@ -29,11 +29,11 @@ Autorja e animacioneve dhe e webfaqes: **Blerta Hajdini Azemi**.
 
 ```
 .
-├── index.html                      Ballina: galeria e 87 figurave (2 grupe), butonat e grupeve
-├── animacione/                     87 animacionet – fajlla HTML të vetëmjaftueshëm
+├── index.html                      Ballina: galeria e 90 figurave (2 grupe), butonat e grupeve
+├── animacione/                     90 animacionet – fajlla HTML të vetëmjaftueshëm
 │   ├── GI-III-01.html … GI-III-44.html   Ndërtimi i projeksioneve
 │   ├── GI-DK-I-01.html, GI-DK-I-02.html  Dimensionimi konstruktiv (DK), në galeri I.1 dhe I.2
-│   ├── GD-I-01.html … GD-VI-10.html      Ushtrimet I–VI (GD = Gjeometria deskriptive)
+│   ├── GD-I-01.html … GD-VI-13.html      Ushtrimet I–VI (GD = Gjeometria deskriptive)
 │   └── ZH-00.html … ZH-10.html           ligjëratat e Javës VIII (ZH = zhvillimi), në galeri VII.1 … VII.11
 ├── libri/
 │   ├── GI/fig/iii-01.png … iii-44.png, dk-i-01.png, dk-i-02.png    miniaturat e Vizatimit Teknik
@@ -95,7 +95,7 @@ python3 tools/testo-shfletues.py
 2. Regjistro dhe dërgo ndryshimet – `git add -A` regjistron edhe fajllat e fshirë:
    ```bash
    git add -A
-   git commit -m "Grafika Inxhinierike: galeria dhe 87 animacione me navigim të drejtpërdrejtë"
+   git commit -m "Grafika Inxhinierike: galeria dhe 90 animacione me navigim të drejtpërdrejtë"
    git push
    ```
 3. **Settings → Pages → Build and deployment → Source: *Deploy from a branch***, dega `main`, dosja `/ (root)`.
@@ -150,7 +150,7 @@ Adresat e vjetra `grafika-inxhinierike/iii-01.html` … `iii-22.html` ridrejtohe
    Te grupi me `"nenseksione": true` (sot të dy grupet) çdo njësi e `njesite` është nënseksion me titullin (`emri`) dhe
    rrjetën e vet: detyra e re shtohet te lista `detyrat` e nënseksionit përkatës, p.sh. «Ndërtimi i projeksioneve» te
    Vizatimi Teknik ose «Ndërhyrja e trupave» te Gjeometria Deskriptive.
-   Me `"emri": ""` nën figurë shfaqet vetëm numri i detyrës (si VI.1–VI.10).
+   Me `"emri": ""` nën figurë shfaqet vetëm numri i detyrës (si VI.1–VI.13).
    Nënseksion i ri: shto te `njesite` e grupit një objekt `{"emri": "Titulli i nënseksionit", "detyrat": [ … ]}`;
    `emri` del si titull mbi rrjetën e nënseksionit, kurse nën figurë vetëm te një grup pa `"vetem_numri"`.
    Grupet e ballinës janë `kategorite` e katalogut – sot `vizatimi-teknik` dhe `gjeometria-deskriptive`:
@@ -201,7 +201,7 @@ e shënojnë numrin edhe vetë, në titullin e faqes dhe në rreshtin mbi titull
 - **Kontrolli:**
   `python3 tools/build.py --check` (katalogu dhe skedarët), `python3 tools/navigimi.py --kontrollo` (butonat në
   animacione përputhen me katalogun), `python3 tools/kontrollo.py` (lidhjet, shkronjat e mëdha/vogla, `#id`-të),
-  `python3 tools/testo-shfletues.py` (shfletuesi: 87 kartela, filtrat, 87 animacione × 3 butona, ridrejtimet,
+  `python3 tools/testo-shfletues.py` (shfletuesi: 90 kartela, filtrat, 90 animacione × 3 butona, ridrejtimet,
   telefon/tablet/kompjuter).
 
 Varësi të jashtme gjatë ekzekutimit: vetëm fontet Barlow nga Google Fonts (pa internet zëvendësohen me fontet e
